@@ -11,8 +11,11 @@ Draw is a dark, keyboard-driven drawing canvas for Linux, Windows, and macOS. It
 | Platform | Installers | Portable download |
 | --- | --- | --- |
 | 🐧 Linux x64 | `.deb`, `.rpm`, `.AppImage` | `draw-linux-x64-portable.tar.gz` |
+| Linux ARM64 | `.deb`, `.rpm`, `.AppImage` | `draw-linux-arm64-portable.tar.gz` |
 | 🐧 Arch Linux x86_64 | `.pkg.tar.zst` | Linux x64 portable archive |
 | 🪟 Windows x64 | `.msi`, setup `.exe` | `draw-windows-x64-portable.exe` |
+| Windows x86 (32-bit) | `.msi`, setup `.exe` | `draw-windows-x86-portable.exe` |
+| Windows ARM64 | setup `.exe` | `draw-windows-arm64-portable.exe` |
 | 🍎 macOS (Apple Silicon and Intel) | Universal `.dmg` | `draw-macos-universal-portable.zip` |
 
 The release workflow does not configure Windows code signing or Apple Developer ID signing and notarization. Your OS may show a warning when you open the installer.

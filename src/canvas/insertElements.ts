@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Scene insertion and focus helpers for the current canvas
+
 import { CaptureUpdateAction, getCommonBounds, newElementWith, viewportCoordsToSceneCoords } from "@excalidraw/excalidraw";
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
@@ -12,6 +17,7 @@ export function insertAtCenter(editor: ExcalidrawImperativeAPI, elements: readon
   const [left, top, right, bottom] = getCommonBounds(elements);
   const dx = center.x - (left + right) / 2;
   const dy = center.y - (top + bottom) / 2;
+  // Clear incoming indices so Excalidraw can order the inserted batch in the destination scene
   const positioned = elements.map((element) => newElementWith(element, {
     x: element.x + dx, y: element.y + dy, index: null,
   }));

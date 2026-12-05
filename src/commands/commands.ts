@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Command definitions for drawing, workspace, and window actions
+
 export type Command = {
   id: string;
   title: string;

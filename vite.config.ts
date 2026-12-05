@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Vite build settings and Tauri development server integration
+
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 // @ts-expect-error type error without @types/node package

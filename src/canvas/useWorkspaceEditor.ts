@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Workspace scene loading and debounced autosave
+
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { hashElementsVersion } from "@excalidraw/excalidraw";
 import type { ExcalidrawImperativeAPI, ExcalidrawProps, ExcalidrawInitialDataState } from "@excalidraw/excalidraw/types";
@@ -5,6 +10,7 @@ import { readWorkspace, writeWorkspace } from "../storage";
 import { defaultDrawingFont, drawingFontTopPicks } from "./fonts";
 import { DEFAULT_STROKE_COLOR, readScene, serializeScene, serializeWorkspace } from "./scene";
 
+// Share the write queue across editor mounts so a reopened workspace sees the last autosave
 let pendingWrite = Promise.resolve();
 
 export function useWorkspaceEditor(
@@ -33,6 +39,7 @@ export function useWorkspaceEditor(
     lastWrite.current = write;
     pendingWrite = write.catch((error) => {
       console.error("Autosave failed:", error);
+      // Keep the failed snapshot available for retry if no newer edit or write has replaced it
       if (lastWrite.current === write) draft.current ??= current;
     });
     try {
@@ -85,6 +92,7 @@ export function useWorkspaceEditor(
 
   const onChange: NonNullable<ExcalidrawProps["onChange"]> = (elements, state, files) => {
     if (state.isLoading) return;
+    // Track persisted scene changes so transient editor state does not restart autosave
     const key = JSON.stringify([
       hashElementsVersion(elements), elements.length, state.scrollX, state.scrollY, state.zoom.value,
       state.theme, state.viewBackgroundColor, state.gridModeEnabled, state.gridSize, state.gridStep,

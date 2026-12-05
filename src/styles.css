@@ -1,3 +1,10 @@
+/*
+ * SPDX-FileCopyrightText: 2026 dev-sandip
+ * SPDX-License-Identifier: MIT
+ *
+ * Draw application styles and Excalidraw theme overrides
+ */
+
 @font-face {
   font-family: "Draw UI";
   src: url("./assets/ui-fonts/draw-ui-regular.ttf") format("truetype");
@@ -342,6 +349,7 @@ body,
   background-color: #f5f5f5;
 }
 
+/* Hide the CSS grid when Excalidraw draws its own grid to avoid stacking both */
 .draw-native-grid {
   background-image: none;
 }
@@ -367,6 +375,7 @@ body,
   padding-bottom: 14px;
 }
 
+/* Open extra tools upward from the relocated desktop toolbar */
 .draw-engine .excalidraw:not(.excalidraw--mobile) .exc-region-top-center .App-toolbar__extra-tools-dropdown {
   top: auto;
   bottom: calc(100% + 7px);

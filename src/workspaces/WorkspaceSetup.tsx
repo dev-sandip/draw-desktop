@@ -1,4 +1,10 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Folder selection screen shown when Draw needs workspace access
+
 type WorkspaceSetupProps = {
+  /** Previously selected folder shown when access needs to be restored */
   lastFolder: string | null;
   chooseFolder: () => Promise<void>;
 };

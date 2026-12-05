@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Tauri settings storage and workspace file operations
+
 import {
   exists,
   readDir,
@@ -12,6 +17,7 @@ import { join } from "@tauri-apps/api/path";
 
 export const WORKSPACE_EXTENSION = ".excalidraw";
 
+// Share the store load promise so concurrent startup reads use the same handle
 let storePromise: ReturnType<typeof load> | null = null;
 const getStore = () =>
   (storePromise ??= load("settings.json", { defaults: {}, autoSave: false }));

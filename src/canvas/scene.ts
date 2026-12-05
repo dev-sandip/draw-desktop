@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Excalidraw scene serialization and Draw workspace restoration
+
 import { loadFromBlob, serializeAsJSON } from "@excalidraw/excalidraw";
 import type { AppState, BinaryFiles, ExcalidrawInitialDataState, ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import type { ExcalidrawElement, FileId } from "@excalidraw/excalidraw/element/types";
@@ -29,6 +34,7 @@ export function serializeWorkspace(
   const { scrollX, scrollY, zoom } = state;
   return JSON.stringify({
     ...JSON.parse(serializeScene(elements, state, files)),
+    // Store camera and appearance separately to restore the Draw workspace view
     drawCamera: { scrollX, scrollY, zoom: zoom.value },
     drawAppearance: {
       theme: state.theme,
@@ -58,6 +64,7 @@ export async function readScene(json: string): Promise<ExcalidrawInitialDataStat
 
   return {
     ...restored,
+    // Fit drawings with missing or invalid camera data so their content is visible on open
     scrollToContent: !hasCamera,
     appState: {
       ...restored.appState,

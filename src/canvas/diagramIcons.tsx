@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Diagram icon catalogs and SVG insertion into Excalidraw
+
 import {
   Box, Boxes, Braces, Cloud, CodeXml, Container, Cpu, Database, FileCode, Folder,
   Globe, HardDrive, Layers, ListOrdered, LockKeyhole, Mail, Monitor, Network,
@@ -73,6 +78,7 @@ type OnlineCategory = keyof typeof remoteCatalogs;
 const onlineIcons = new Map<OnlineCategory, Promise<DiagramIcon[]>>();
 
 export function loadOnlineIcons(category: OnlineCategory): Promise<DiagramIcon[]> {
+  // Reuse catalog requests across picker mounts and clear failures so a later mount can retry
   const existing = onlineIcons.get(category);
   if (existing) return existing;
 

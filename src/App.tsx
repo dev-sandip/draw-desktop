@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Root application shell for workspace selection, drawing, and commands
+
 import { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import "@excalidraw/excalidraw/index.css";
@@ -37,6 +42,7 @@ export default function App() {
     drawingFiles.saveDrawing,
   );
 
+  // Restore canvas focus after an overlay closes if no other control took focus
   useEffect(() => {
     if (!commandMode && !textPrompt && document.activeElement === document.body) {
       focusDrawing();
@@ -81,6 +87,7 @@ export default function App() {
 
   return (
     <main className="canvas-shell">
+      {/* Remount Excalidraw so each workspace loads its own scene and undo history */}
       <DrawingCanvas
         key={JSON.stringify([folder, activeWorkspace])}
         folder={folder}

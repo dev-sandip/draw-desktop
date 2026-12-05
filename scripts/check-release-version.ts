@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Release version consistency check across manifests and the changelog
+
 import packageJson from "../package.json";
 import tauriConfig from "../src-tauri/tauri.conf.json";
 
@@ -10,6 +15,7 @@ const lock = Bun.TOML.parse(await Bun.file(new URL("../src-tauri/Cargo.lock", im
 const changelog = await Bun.file(new URL("../CHANGELOG.md", import.meta.url)).text();
 const version = packageJson.version;
 
+// Match the local Cargo package by name and missing source to exclude registry entries
 const files = {
   "src-tauri/tauri.conf.json": tauriConfig.version,
   "src-tauri/Cargo.toml": cargo.package.version,

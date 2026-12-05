@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Application keyboard shortcuts and command palette state
+
 import { useEffect, useEffectEvent, useState, type RefObject } from "react";
 import type { CommandMode } from "./CommandPalette";
 

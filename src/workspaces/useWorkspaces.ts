@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Workspace selection, file lifecycle, and drawing import
+
 import { useEffect, useRef, useState } from "react";
 import { ask, message, open } from "@tauri-apps/plugin-dialog";
 import { basename, dirname } from "@tauri-apps/api/path";
@@ -48,6 +53,7 @@ export function useWorkspaces(
       try {
         const saved = await getSetting<string>("folder");
         if (cancelled || !saved) return;
+        // Retain the saved path so setup can show it if Draw can no longer read the folder
         setLastFolder(saved);
         if (!(await folderIsUsable(saved))) return;
 
@@ -128,6 +134,7 @@ export function useWorkspaces(
 
     try {
       await flushWorkspace();
+      // Move the file only after flushing edits that still point to its old path
       await renameWorkspaceFile(folder, activeWorkspace, name);
       setWorkspaces((items) =>
         items.map((w) => (w === activeWorkspace ? name : w)).sort(),
@@ -211,6 +218,7 @@ export function useWorkspaces(
       }
 
       const base = sanitizeName(fileNameWithoutExtension) || DEFAULT_NAME;
+      // Compare names case-insensitively so imported copies also work on case-insensitive volumes
       const takenNames = new Set(
         [...existing, ...workspaces].map((name) => name.toLowerCase()),
       );

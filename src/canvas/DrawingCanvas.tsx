@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Excalidraw workspace host with Draw toolbar and diagram sidebar
+
 import { useCallback, useRef, useState, type RefObject } from "react";
 import { Command, LayoutGrid, PanelTop, X } from "lucide-react";
 import { Excalidraw } from "@excalidraw/excalidraw";
@@ -38,6 +43,7 @@ export function DrawingCanvas({
     const canvas = container.current;
     const style = canvas?.style;
     const zoom = state.zoom.value;
+    // Match the CSS grid offset to Excalidraw panning in screen pixels
     style?.setProperty("--draw-grid-x", `${state.scrollX * zoom}px`);
     style?.setProperty("--draw-grid-y", `${state.scrollY * zoom}px`);
     const isLight = state.theme === "light";

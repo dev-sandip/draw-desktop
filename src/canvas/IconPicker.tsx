@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Search and pagination for the diagram icon sidebar
+
 import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
@@ -18,6 +23,7 @@ export function IconPicker({ editor }: { editor: ExcalidrawImperativeAPI }) {
   useEffect(() => {
     let active = true;
     const requests = [loadTechnologyIcons(), loadOnlineIcons("Devicon"), loadOnlineIcons("Lucide")];
+    // Show each catalog as soon as it loads so a slow request leaves other icons usable
     void Promise.allSettled(requests.map((request) => request.then((icons) => {
       if (active) setCatalog((current) => [...current, ...icons]);
     }))).then(() => { if (active) setLoading(false); });

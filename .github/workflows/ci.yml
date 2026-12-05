@@ -1,3 +1,8 @@
+# SPDX-FileCopyrightText: 2026 dev-sandip
+# SPDX-License-Identifier: MIT
+#
+# Frontend and desktop checks for pull requests and main branch updates
+
 name: CI
 
 on:

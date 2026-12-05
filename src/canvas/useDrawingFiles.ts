@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Drawing save, image export, and image insertion through native dialogs
+
 import { useRef, type RefObject } from "react";
 import {
   CaptureUpdateAction, convertToExcalidrawElements, exportScene, getDataURL,
@@ -42,6 +47,7 @@ export function useDrawingFiles(
       });
       if (!target || editorRef.current !== editor) return;
 
+      // Prevent an in-flight autosave from overwriting a manual save to the workspace path
       await flushRef.current().catch(() => {});
       if (editorRef.current !== editor) return;
       const json = serializeEditor(editor, target === workspacePath);
@@ -142,6 +148,7 @@ export function useDrawingFiles(
         clientX: state.offsetLeft + state.width / 2,
         clientY: state.offsetTop + state.height / 2,
       }, state);
+      // Fit the image within the visible viewport at the current zoom without upscaling it
       const scale = Math.min(1, state.width * 0.8 / (image.naturalWidth * state.zoom.value),
         state.height * 0.8 / (image.naturalHeight * state.zoom.value));
       const width = image.naturalWidth * scale;

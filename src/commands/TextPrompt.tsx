@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Single-field prompt for commands that need text input
+
 import { useEffect, useRef } from "react";
 
 type TextPromptProps = {
@@ -8,6 +13,7 @@ type TextPromptProps = {
 export function TextPrompt({ textPrompt, finishPrompt }: TextPromptProps) {
   const promptInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
+    // Select the existing workspace name so typing replaces it immediately
     promptInputRef.current?.select();
   }, []);
 

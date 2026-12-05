@@ -1,3 +1,8 @@
+# SPDX-FileCopyrightText: 2026 dev-sandip
+# SPDX-License-Identifier: MIT
+#
+# Cross-platform desktop builds and tagged GitHub release publishing
+
 name: Build and release Draw
 
 on:
@@ -22,12 +27,29 @@ jobs:
       matrix:
         include:
           - platform: Linux x64
+            id: linux-x64
             runner: ubuntu-22.04
             args: --bundles deb,rpm,appimage
+          - platform: Linux ARM64
+            id: linux-arm64
+            runner: ubuntu-22.04-arm
+            args: --bundles deb,rpm,appimage
           - platform: Windows x64
+            id: windows-x64
             runner: windows-2025
             args: --bundles msi,nsis
+          - platform: Windows x86
+            id: windows-x86
+            runner: windows-2025
+            rust-targets: i686-pc-windows-msvc
+            args: --target i686-pc-windows-msvc --bundles msi,nsis
+          - platform: Windows ARM64
+            id: windows-arm64
+            runner: windows-2025
+            rust-targets: aarch64-pc-windows-msvc
+            args: --target aarch64-pc-windows-msvc --bundles nsis
           - platform: macOS Universal
+            id: macos-universal
             runner: macos-15
             rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
             args: --target universal-apple-darwin --bundles app,dmg
@@ -70,22 +92,28 @@ jobs:
           tauriScript: bun run tauri
           args: ${{ matrix.args }}
           uploadWorkflowArtifacts: true
-          workflowArtifactNamePattern: draw-[platform]-[arch]-[bundle]
+          workflowArtifactNamePattern: draw-${{ matrix.id }}-[bundle]
 
       - name: Package Linux portable binary
+        env:
+          BUILD_ID: ${{ matrix.id }}
         if: runner.os == 'Linux'
         shell: bash
         run: |
           mkdir -p portable
-          tar -czf portable/draw-linux-x64-portable.tar.gz \
+          tar -czf "portable/draw-${BUILD_ID}-portable.tar.gz" \
             -C src-tauri/target/release draw-desktop
 
       - name: Collect Windows portable executable
         if: runner.os == 'Windows'
+        env:
+          BUILD_ID: ${{ matrix.id }}
+          RUST_TARGET: ${{ matrix.rust-targets }}
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path portable
-          Copy-Item src-tauri/target/release/draw-desktop.exe portable/draw-windows-x64-portable.exe
+          $targetDir = if ($env:RUST_TARGET) { "src-tauri/target/$env:RUST_TARGET" } else { "src-tauri/target" }
+          Copy-Item "$targetDir/release/draw-desktop.exe" "portable/draw-$env:BUILD_ID-portable.exe"
 
       - name: Archive macOS portable application
         if: runner.os == 'macOS'
@@ -98,12 +126,12 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: draw-portable-${{ runner.os }}
+          name: draw-portable-${{ matrix.id }}
           path: portable/
           if-no-files-found: error
 
       - name: Package Arch Linux x86_64
-        if: runner.os == 'Linux'
+        if: matrix.id == 'linux-x64'
         shell: bash
         run: |
           bun run tauri bundle --ci --bundles pacman \
@@ -117,7 +145,7 @@ jobs:
             '
 
       - uses: actions/upload-artifact@v4
-        if: runner.os == 'Linux'
+        if: matrix.id == 'linux-x64'
         with:
           name: draw-arch-x86_64
           path: src-tauri/target/release/bundle/pacman/*-x86_64.pkg.tar.zst
@@ -136,7 +164,6 @@ jobs:
         with:
           pattern: draw-*
           path: release
-          merge-multiple: true
 
       - name: Publish installers and portable downloads
         env:
@@ -146,21 +173,32 @@ jobs:
         run: |
           shopt -s nullglob
           assets=()
-          for pattern in '*.deb' '*.rpm' '*.AppImage' '*.pkg.tar.zst' '*.msi' '*setup.exe' '*.dmg'; do
-            matches=(release/$pattern)
-            if (( ${#matches[@]} == 0 )); then
-              echo "::error::Missing $pattern installer."
+          collect() {
+            local artifact="$1" pattern="$2"
+            local matches=(release/$artifact/$pattern)
+            if (( ${#matches[@]} != 1 )) || [[ ! -s "${matches[0]}" ]]; then
+              echo "::error::Expected one nonempty $pattern in $artifact."
               exit 1
             fi
-            assets+=("${matches[@]}")
+            assets+=("${matches[0]}")
+          }
+
+          for build in linux-x64 linux-arm64; do
+            collect "draw-$build-*" '*.deb'
+            collect "draw-$build-*" '*.rpm'
+            collect "draw-$build-*" '*.AppImage'
+            collect "draw-portable-$build" "draw-$build-portable.tar.gz"
           done
-          for portable in draw-linux-x64-portable.tar.gz draw-windows-x64-portable.exe draw-macos-universal-portable.zip; do
-            if [[ ! -s "release/$portable" ]]; then
-              echo "::error::Missing $portable."
-              exit 1
-            fi
-            assets+=("release/$portable")
+          collect draw-arch-x86_64 '*.pkg.tar.zst'
+
+          for build in windows-x64 windows-x86 windows-arm64; do
+            collect "draw-$build-*" '*setup.exe'
+            collect "draw-portable-$build" "draw-$build-portable.exe"
           done
+          collect 'draw-windows-x64-*' '*.msi'
+          collect 'draw-windows-x86-*' '*.msi'
+          collect 'draw-macos-universal-*' '*.dmg'
+          collect draw-portable-macos-universal draw-macos-universal-portable.zip
 
           version="${GITHUB_REF_NAME#v}"
           awk -v heading="## $version" '

@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Build step for packaging Excalidraw fonts and custom font licenses
+
 import { cp, mkdir, readdir } from "node:fs/promises";
 
 const source = new URL("../node_modules/@excalidraw/excalidraw/dist/prod/fonts/", import.meta.url);

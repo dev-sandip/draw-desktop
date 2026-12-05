@@ -1,3 +1,8 @@
+# SPDX-FileCopyrightText: 2026 dev-sandip
+# SPDX-License-Identifier: MIT
+#
+# Rust package, native dependencies, and release profile for Draw
+
 [package]
 name = "draw-desktop"
 version = "0.3.2"

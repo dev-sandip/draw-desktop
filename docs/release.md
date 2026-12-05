@@ -5,8 +5,11 @@
 | Platform | Installers | Portable download |
 | --- | --- | --- |
 | Linux x64 | `.deb`, `.rpm`, `.AppImage` | `draw-linux-x64-portable.tar.gz` |
+| Linux ARM64 | `.deb`, `.rpm`, `.AppImage` | `draw-linux-arm64-portable.tar.gz` |
 | Arch Linux x64 | `.pkg.tar.zst` | Use the Linux x64 portable download |
 | Windows x64 | `.msi`, setup `.exe` | `draw-windows-x64-portable.exe` |
+| Windows x86 (32-bit) | `.msi`, setup `.exe` | `draw-windows-x86-portable.exe` |
+| Windows ARM64 | setup `.exe` | `draw-windows-arm64-portable.exe` |
 | macOS Universal | `.dmg` | `draw-macos-universal-portable.zip` |
 
 Extract the Linux archive and run `draw-desktop`. The raw executable uses your system’s WebKitGTK 4.1 libraries. On Windows, run the portable executable with Microsoft Edge WebView2 installed. On macOS, unzip the archive and open `Draw.app`.

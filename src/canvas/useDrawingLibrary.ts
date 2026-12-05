@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Shared Excalidraw library persistence and file exchange
+
 import { useCallback, useEffect, useState, useRef, type RefObject } from "react";
 import { loadLibraryFromBlob, serializeLibraryAsJSON } from "@excalidraw/excalidraw";
 import type { ExcalidrawImperativeAPI, LibraryItems } from "@excalidraw/excalidraw/types";
@@ -31,6 +36,7 @@ export function useDrawingLibrary(editorRef: RefObject<ExcalidrawImperativeAPI |
 
   const onLibraryChange = useCallback((next: LibraryItems) => {
     latest.current = next;
+    // Serialize library writes so older snapshots cannot finish after newer changes
     pendingWrite.current = pendingWrite.current.then(() => setSetting(KEY, next)).catch((error) => {
       console.error("Could not save the library:", error);
       void message("Could not save the drawing library.", { kind: "error" });

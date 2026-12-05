@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Searchable command palette with an export-only mode
+
 import { useEffect, useRef, useState } from "react";
 import { SECTIONS, type Command } from "./commands";
 
@@ -20,6 +25,7 @@ export function CommandPalette({
   }, []);
 
   function run(command: Command) {
+    // Dismiss the palette before a command can open another prompt or dialog
     closeCommandCenter();
     void command.action();
   }

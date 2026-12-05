@@ -25,15 +25,19 @@ Run these commands on the corresponding OS. Tauri prepares the local font files 
 
 | Platform | Command |
 | --- | --- |
-| Linux | `bun run tauri build --bundles deb,rpm,appimage` |
+| Linux x64 or ARM64 (native) | `bun run tauri build --bundles deb,rpm,appimage` |
 | Arch Linux x86_64 | `bun run tauri build --bundles pacman`, then run `makepkg` in the generated `pacman/` bundle directory |
-| Windows | `bun run tauri build --bundles msi,nsis` |
+| Windows x64 | `bun run tauri build --bundles msi,nsis` |
+| Windows x86 (32-bit) | `bun run tauri build --target i686-pc-windows-msvc --bundles msi,nsis` |
+| Windows ARM64 | `bun run tauri build --target aarch64-pc-windows-msvc --bundles nsis` |
 | macOS (current architecture) | `bun run tauri build --bundles dmg` |
 | macOS (Apple Silicon and Intel) | `bun run tauri build --target universal-apple-darwin --bundles dmg` |
 
 For a universal macOS build, first run `rustup target add aarch64-apple-darwin x86_64-apple-darwin`.
 
-Native installers appear under `src-tauri/target/release/bundle/`. The universal macOS build uses `src-tauri/target/universal-apple-darwin/release/bundle/`.
+On Windows, install the Rust target with `rustup target add` before cross-compiling. For ARM64, install the Visual Studio C++ ARM64 build tools as well.
+
+Installers appear under `src-tauri/target/release/bundle/` by default and under `src-tauri/target/<target>/release/bundle/` when a target is specified.
 
 On Arch Linux, install `base-devel` and the Tauri development prerequisites before building. Tauri generates a `PKGBUILD` and a payload archive in `src-tauri/target/release/bundle/pacman/`. Run `makepkg` there as a regular user to produce the `.pkg.tar.zst` installer.
 

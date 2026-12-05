@@ -1,6 +1,12 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 dev-sandip
+# SPDX-License-Identifier: MIT
+#
+# Staged file checks for local environment files and whitespace errors
+
 set -eu
 
+# Security: Prevent local environment files in the staged changes from entering a commit
 env_files=$(git diff --cached --name-only --diff-filter=ACMR -- \
   ':(glob)**/.env' ':(glob)**/.env.*' ':(exclude,glob)**/.env.example')
 if [ -n "$env_files" ]; then

@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Bundled drawing fonts and their Excalidraw provider
+
 import { FONT_FAMILY, registerFontResolvers, type CustomFontFamily, type FontProviders } from "@excalidraw/excalidraw";
 import architects from "../assets/drawing-fonts/architects-daughter.woff2?url";
 import recursive from "../assets/drawing-fonts/recursive.woff2?url";
@@ -41,4 +46,5 @@ export const fontProviders: FontProviders = {
   },
 };
 
+// Register the same provider for scene operations that run outside the mounted editor
 registerFontResolvers({ [provider]: resolve });

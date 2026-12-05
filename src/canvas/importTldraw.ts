@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 dev-sandip
+// SPDX-License-Identifier: MIT
+//
+// Conversion of legacy tldraw documents into Excalidraw scenes
+
 import { readFile } from "@tauri-apps/plugin-fs";
 import { convertToExcalidrawElements, FONT_FAMILY, getCommonBounds, getDataURL, normalizeLink } from "@excalidraw/excalidraw";
 import type { BinaryFileData, BinaryFiles, DataURL } from "@excalidraw/excalidraw/types";
@@ -40,12 +45,14 @@ function place(parent: Placement, shape: TLShape): Placement {
 }
 
 function centered(placement: Placement, width: number, height: number) {
+  // Convert tldraw’s rotated top-left origin to Excalidraw’s center of rotation
   const half = { x: width / 2, y: height / 2 };
   const center = rotate(half, placement.angle);
   return { x: placement.x + center.x - half.x, y: placement.y + center.y - half.y };
 }
 
 function toPath(points: Point[], placement: Placement) {
+  // Bake rotation into path points because Excalidraw paths use offsets from the first point
   const rotated = points.map((point) => rotate(point, placement.angle));
   const first = rotated[0];
   let minX = 0, minY = 0, maxX = 0, maxY = 0;
@@ -96,6 +103,7 @@ export async function importTldraw(data: unknown, folder: string) {
     ? { store: Object.fromEntries(input.records.map((record) => [record.id, record])), schema: input.schema }
     : null);
   if (!snapshot?.store || !snapshot.schema) throw new Error("Expected a tldraw drawing");
+  // Migrate legacy records before reading shape properties from the current schema
   const migrated = createTLSchema().migrateStoreSnapshot(snapshot);
   if (migrated.type !== "success") throw new Error(`Could not migrate tldraw records: ${migrated.reason}`);
 
@@ -142,6 +150,7 @@ export async function importTldraw(data: unknown, folder: string) {
     const width = "w" in props ? props.w : target.type === "note" ? 200 * target.props.scale : 0;
     const height = "h" in props ? props.h : target.type === "note" ? 200 * target.props.scale : 0;
     const anchor = binding.props.isPrecise ? binding.props.normalizedAnchor : { x: 0.5, y: 0.5 };
+    // Convert the target’s anchor from shape space through page space into arrow-local coordinates
     const offset = rotate({ x: width * anchor.x, y: height * anchor.y }, placement.angle);
     return rotate({ x: placement.x + offset.x - arrow.x, y: placement.y + offset.y - arrow.y }, -arrow.angle);
   }
@@ -224,6 +233,7 @@ export async function importTldraw(data: unknown, folder: string) {
         const end = arrowPoint(shape.props.end, terminals?.end, placement);
         const points = [start];
         const length = Math.hypot(end.x - start.x, end.y - start.y);
+        // Approximate the tldraw curve with a midpoint offset perpendicular to the arrow
         if (bend && length) {
           points.push({ x: (start.x + end.x) / 2 + (end.y - start.y) / length * bend,
             y: (start.y + end.y) / 2 - (end.x - start.x) / length * bend });
@@ -270,6 +280,7 @@ export async function importTldraw(data: unknown, folder: string) {
   let offset = 0;
   for (const page of pages) {
     const skeletons: Skeleton[] = [];
+    // Resolve placements before converting arrows so their targets can appear later in the page
     placeChildren(page.id, { x: 0, y: 0, angle: 0, groups: [] });
     await visit(page.id, skeletons);
     const converted = convertToExcalidrawElements(skeletons, { regenerateIds: false });
@@ -277,6 +288,7 @@ export async function importTldraw(data: unknown, folder: string) {
     if (pages.length === 1) {
       elements.push(...converted);
     } else {
+      // Lay out pages side by side to avoid overlapping shapes from separate page origins
       const [left, top, right] = getCommonBounds(converted);
       elements.push(...converted.map((element) => ({
         ...element, x: element.x - left + offset, y: element.y - top,
