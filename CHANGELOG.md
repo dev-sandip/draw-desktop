@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3
+
+- Added Linux ARM64, Windows x86, and Windows ARM64 installers and portable downloads.
+
 ## 0.3.2
 
 - Fixed universal macOS packaging so the portable ZIP can be created alongside the DMG.
