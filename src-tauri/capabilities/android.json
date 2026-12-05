@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "android-workspaces",
+  "description": "Access Draw's private workspace directory on Android",
+  "platforms": ["android"],
+  "windows": ["main"],
+  "permissions": [
+    {
+      "identifier": "fs:scope",
+      "allow": [
+        { "path": "$APPDATA/workspaces" },
+        { "path": "$APPDATA/workspaces/**" }
+      ]
+    }
+  ]
+}

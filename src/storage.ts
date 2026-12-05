@@ -11,7 +11,8 @@ import {
 } from "@tauri-apps/plugin-fs";
 import { load } from "@tauri-apps/plugin-store";
 import { open } from "@tauri-apps/plugin-dialog";
-import { join } from "@tauri-apps/api/path";
+import { appDataDir, join } from "@tauri-apps/api/path";
+import { isAndroid } from "./platform";
 import {
   FileHelpers,
   uniqueId,
@@ -37,6 +38,12 @@ export async function setSetting(key: string, value: unknown) {
 }
 
 export async function pickFolder(): Promise<string | null> {
+  if (isAndroid) {
+    const folder = await join(await appDataDir(), "workspaces");
+    await mkdir(folder, { recursive: true });
+    return folder;
+  }
+
   const result = await open({
     directory: true,
     recursive: true,
@@ -106,7 +113,7 @@ export function workspaceAssets(folder: string): TLAssetStore {
         await writeFile(await join(directory, id), bytes, { createNew: true });
         return { src: `asset:draw-cache:${id}` };
       } catch (error) {
-        // Folders selected by older versions may only allow direct children.
+        // Avoid losing uploads when older folder grants only allow direct children
         if (!/forbidden path/i.test(String(error))) throw error;
         signal?.throwIfAborted();
         await writeFile(await join(folder, `draw-asset-${id}`), bytes, {

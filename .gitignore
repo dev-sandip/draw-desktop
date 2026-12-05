@@ -11,6 +11,8 @@ node_modules
 dist
 dist-ssr
 *.local
+/src/assets/bundled-fonts/
+/public/font-licenses/
 
 # Local environment and credentials
 .env

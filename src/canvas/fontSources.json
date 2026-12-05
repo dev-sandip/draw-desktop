@@ -1,0 +1,20 @@
+{
+  "architects-daughter": {
+    "family": "Architects Daughter",
+    "fallback": "cursive",
+    "font": "https://raw.githubusercontent.com/google/fonts/main/ofl/architectsdaughter/ArchitectsDaughter-Regular.ttf",
+    "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/architectsdaughter/OFL.txt"
+  },
+  "recursive": {
+    "family": "Recursive",
+    "fallback": "monospace",
+    "font": "https://raw.githubusercontent.com/arrowtype/recursive/main/fonts/ArrowType-Recursive-1.085/Recursive_Code/RecMonoCasual/RecMonoCasual-Regular-1.085.ttf",
+    "license": "https://raw.githubusercontent.com/arrowtype/recursive/main/OFL.txt"
+  },
+  "patrick-hand": {
+    "family": "Patrick Hand",
+    "fallback": "cursive",
+    "font": "https://raw.githubusercontent.com/google/fonts/main/ofl/patrickhand/PatrickHand-Regular.ttf",
+    "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/patrickhand/OFL.txt"
+  }
+}
