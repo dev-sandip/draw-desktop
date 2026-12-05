@@ -1,6 +1,27 @@
+@font-face {
+  font-family: "Draw UI";
+  src: url("./assets/ui-fonts/draw-ui-regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Draw UI";
+  src: url("./assets/ui-fonts/draw-ui-semibold.ttf") format("truetype");
+  font-weight: 600;
+  font-display: swap;
+}
+
 :root {
+  font-family: "Draw UI", "CaskaydiaCove Nerd Font Propo", ui-sans-serif, system-ui, sans-serif;
   color-scheme: dark;
   color: #f4f4f5;
+}
+
+button,
+input,
+kbd {
+  font-family: inherit;
 }
 
 html,
@@ -98,7 +119,7 @@ body,
 .command-overlay {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 4;
   display: grid;
   place-items: start center;
   padding: min(12vh, 80px) 16px 16px;
@@ -215,4 +236,45 @@ body,
 
 .prompt-input:focus {
   border-color: #a78bfa;
+}
+
+.update-notice {
+  position: fixed;
+  inset: auto 16px 16px auto;
+  z-index: 3;
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 32px));
+  padding: 14px;
+  border: 1px solid #393940;
+  border-radius: 10px;
+  background: #111113;
+  box-shadow: 0 8px 24px #0008;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.update-notice p {
+  margin: 6px 0 12px;
+  color: #c4c4cc;
+  line-height: 1.5;
+}
+
+.update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.update-actions button {
+  padding: 6px 10px;
+  border: 1px solid #393940;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.update-actions button:first-child {
+  border-color: #a78bfa;
+  color: #ddd0ff;
 }

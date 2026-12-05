@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.2
+
+### Added
+
+- Added a startup notice that directs users on older versions to the latest desktop installers.
+
+### Changed
+
+- Matched the desktop UI to the web app with bundled regular and semibold CaskaydiaCove Nerd Font Propo. Canvas fonts stay unchanged.
+
 ## 0.2.1
 
 ### Changed

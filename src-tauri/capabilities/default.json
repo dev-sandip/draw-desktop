@@ -9,6 +9,10 @@
     "core:window:allow-is-fullscreen",
     "dialog:default",
     "store:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://github.com/dev-sandip/draw-desktop/releases/latest" }]
+    },
     "fs:default",
     "fs:allow-exists",
     "fs:allow-mkdir",

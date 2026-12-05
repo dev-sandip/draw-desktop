@@ -21,3 +21,5 @@ Open the command palette, choose **Show editor tools**, then select a text shape
 | Patrick Hand | Upright handwritten print for longer notes |
 
 The dotted grid follows the canvas as you pan and zoom.
+
+Draw checks GitHub for a newer desktop release at startup. If an update is available, choose **View downloads** to open the release page, then download and install the package for your OS.
