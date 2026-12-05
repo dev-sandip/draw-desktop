@@ -1,0 +1,107 @@
+name: Build and release Draw
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: draw-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Linux x64
+            runner: ubuntu-22.04
+            args: --bundles deb,rpm,appimage
+          - platform: Windows x64
+            runner: windows-2025
+            args: --bundles msi,nsis
+          - platform: macOS Universal
+            runner: macos-15
+            rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
+            args: --target universal-apple-darwin --bundles dmg
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-targets }}
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev libxdo-dev libssl-dev librsvg2-dev \
+            patchelf xdg-utils
+
+      - name: Install frontend dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Check release tag
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          version=$(bun -p 'require("./src-tauri/tauri.conf.json").version')
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME must match the Tauri version (v$version)."
+            exit 1
+          fi
+
+      - name: Build installers
+        uses: tauri-apps/tauri-action@v1
+        env:
+          VITE_TLDRAW_LICENSE_KEY: ${{ secrets.VITE_TLDRAW_LICENSE_KEY }}
+        with:
+          tauriScript: bun run tauri
+          args: ${{ matrix.args }}
+          uploadWorkflowArtifacts: true
+          workflowArtifactNamePattern: draw-[platform]-[arch]-[bundle]
+
+  release:
+    name: Publish GitHub Release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: draw-*
+          path: release
+          merge-multiple: true
+
+      - name: Publish installers
+        env:
+          GH_TOKEN: ${{ secrets.ACTION_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          for extension in deb rpm AppImage msi exe dmg; do
+            if ! compgen -G "release/*.$extension" > /dev/null; then
+              echo "::error::Missing .$extension release installer."
+              exit 1
+            fi
+          done
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --title "Draw $GITHUB_REF_NAME" --generate-notes \
+            release/*.deb release/*.rpm release/*.AppImage \
+            release/*.msi release/*.exe release/*.dmg

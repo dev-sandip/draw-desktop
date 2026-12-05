@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a problem with Draw.
+title: "[Bug]: "
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Draw version and platform
+      description: Include the desktop version and OS, or the browser and version for the web app.
+      placeholder: Draw 0.1.0 on Ubuntu 24.04
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots or logs
+      description: Remove credentials, license keys, and private file paths before sharing.

@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest an improvement to Draw.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe your workflow and what gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like Draw to do?
+    validations:
+      required: true

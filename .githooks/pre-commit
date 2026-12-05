@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+env_files=$(git diff --cached --name-only --diff-filter=ACMR -- \
+  ':(glob)**/.env' ':(glob)**/.env.*' ':(exclude,glob)**/.env.example')
+if [ -n "$env_files" ]; then
+  printf '%s\n' 'Remove local environment files from the staged changes before committing.' >&2
+  printf '%s\n' "$env_files" >&2
+  exit 1
+fi
+
+git diff --cached --check
