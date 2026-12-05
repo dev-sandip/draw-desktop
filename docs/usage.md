@@ -16,6 +16,6 @@ Draw places Excalidraw’s toolbar at the bottom of the desktop canvas. **Hide e
 
 - **Diagram icons** opens a searchable picker with bundled architecture symbols and technology logos. Draw fetches Devicon and Lucide online when the picker opens. The bundled icons remain available offline. Select any available icon to add it as a scalable SVG image.
 - **Library** opens Excalidraw’s library. Use the Draw command palette to import or export an `.excalidrawlib` file through a desktop dialog. The library is shared across workspaces.
-- Select the text tool or a text element to choose **Architects Daughter**, **Recursive Mono Casual**, or **Patrick Hand** in the font picker. Draw bundles these fonts for offline use. Editable scenes opened in another Excalidraw host require the same font provider to render these typefaces. Draw’s PNG and SVG exports carry the rendered fonts.
+- Select the text tool or a text element to choose **Architects Daughter**, **Recursive Mono Casual**, **Patrick Hand**, or **IBM Plex Mono** in the font picker. Draw bundles these fonts for offline use. Editable scenes opened in another Excalidraw host require the same font provider to render these typefaces. Draw’s PNG and SVG exports carry the rendered fonts.
 
 Draw checks GitHub for a newer desktop release at startup. If an update is available, choose **View downloads** to open the release page, then download and install the package for your OS.

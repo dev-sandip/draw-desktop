@@ -25,6 +25,7 @@ export function DrawingCanvas({
   const container = useRef<HTMLDivElement>(null);
   const [editor, setEditor] = useState<ExcalidrawImperativeAPI | null>(null);
   const [iconsOpen, setIconsOpen] = useState(false);
+  const [lightTheme, setLightTheme] = useState(false);
   const { scene, loadFailed, saveFailed, onChange } = useWorkspaceEditor(folder, workspace, editorRef, flushRef);
   const initialize = useCallback((api: ExcalidrawImperativeAPI) => {
     editorRef.current = api;
@@ -37,12 +38,11 @@ export function DrawingCanvas({
     const canvas = container.current;
     const style = canvas?.style;
     const zoom = state.zoom.value;
-    let spacing = 24 * zoom;
-    while (spacing < 12) spacing *= 2;
-    style?.setProperty("--draw-grid-size", `${spacing}px`);
-    style?.setProperty("--draw-grid-x", `${(state.scrollX * zoom) % spacing - spacing / 2}px`);
-    style?.setProperty("--draw-grid-y", `${(state.scrollY * zoom) % spacing - spacing / 2}px`);
-    canvas?.classList.toggle("draw-canvas-light", state.theme === "light");
+    style?.setProperty("--draw-grid-x", `${state.scrollX * zoom}px`);
+    style?.setProperty("--draw-grid-y", `${state.scrollY * zoom}px`);
+    const isLight = state.theme === "light";
+    setLightTheme(isLight);
+    canvas?.classList.toggle("draw-canvas-light", isLight);
     canvas?.classList.toggle("draw-native-grid", state.gridModeEnabled);
     if (state.openSidebar) setIconsOpen(false);
     onChange(elements, state, files);
@@ -56,7 +56,7 @@ export function DrawingCanvas({
   return (
     <div className={showEditorUI ? "draw-shell" : "draw-shell draw-shell--quiet"}>
       {showEditorUI && (
-        <header className="draw-header">
+        <header className={lightTheme ? "draw-header draw-header--light" : "draw-header"}>
           <button type="button" className="draw-brand" onClick={openCommands} title="Open command palette">
             <img alt="" src={`${import.meta.env.BASE_URL}draw.svg`} /><span>Draw</span>
           </button>

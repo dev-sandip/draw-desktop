@@ -3,7 +3,7 @@ import { hashElementsVersion } from "@excalidraw/excalidraw";
 import type { ExcalidrawImperativeAPI, ExcalidrawProps, ExcalidrawInitialDataState } from "@excalidraw/excalidraw/types";
 import { readWorkspace, writeWorkspace } from "../storage";
 import { defaultDrawingFont, drawingFontTopPicks } from "./fonts";
-import { readScene, serializeScene, serializeWorkspace } from "./scene";
+import { DEFAULT_STROKE_COLOR, readScene, serializeScene, serializeWorkspace } from "./scene";
 
 let pendingWrite = Promise.resolve();
 
@@ -57,6 +57,7 @@ export function useWorkspaceEditor(
         const initial: ExcalidrawInitialDataState = json ? await readScene(json) : {
           appState: {
             theme: "dark", viewBackgroundColor: "transparent",
+            currentItemStrokeColor: DEFAULT_STROKE_COLOR,
             currentItemFontFamily: defaultDrawingFont, fontTopPicks: drawingFontTopPicks,
           },
         };

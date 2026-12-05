@@ -30,7 +30,7 @@ jobs:
           - platform: macOS Universal
             runner: macos-15
             rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
-            args: --target universal-apple-darwin --bundles dmg
+            args: --target universal-apple-darwin --bundles app,dmg
 
     steps:
       - uses: actions/checkout@v4

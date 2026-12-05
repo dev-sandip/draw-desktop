@@ -15,7 +15,7 @@ bun install --frozen-lockfile
 bun run tauri dev
 ```
 
-Development and builds prepare the local font and icon assets. The three Draw typefaces are bundled with their SIL Open Font License notices in [drawing-fonts](../src/assets/drawing-fonts). Diagram symbols come from [Lucide](https://lucide.dev/) and technology logos from the [Iconify SVG Logos set](https://icon-sets.iconify.design/logos/).
+Development and builds prepare the local font and icon assets. The Draw typefaces are bundled with their SIL Open Font License notices in [drawing-fonts](../src/assets/drawing-fonts). Diagram symbols come from [Lucide](https://lucide.dev/) and technology logos from the [Iconify SVG Logos set](https://icon-sets.iconify.design/logos/).
 
 `bun run build` type-checks and builds the frontend into `dist/`. Use `bun run tauri dev` to test native file access, dialogs, clipboard behavior, and window commands.
 

@@ -5,6 +5,7 @@ import type { ExcalidrawElement, FileId } from "@excalidraw/excalidraw/element/t
 import { defaultDrawingFont, drawingFontTopPicks } from "./fonts";
 
 export const EXPORT_BACKGROUND = "#fafafa";
+export const DEFAULT_STROKE_COLOR = "#000000";
 
 export function createImageId(): FileId {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -64,6 +65,7 @@ export async function readScene(json: string): Promise<ExcalidrawInitialDataStat
       theme: appearance?.theme === "light" ? "light" : "dark",
       viewBackgroundColor: (typeof appearance?.background === "string" ? appearance.background : null)
         ?? (restored.appState.viewBackgroundColor === EXPORT_BACKGROUND ? "transparent" : restored.appState.viewBackgroundColor),
+      currentItemStrokeColor: DEFAULT_STROKE_COLOR,
       currentItemFontFamily: appearance?.font ?? defaultDrawingFont,
       fontTopPicks: appearance?.fontTopPicks ?? drawingFontTopPicks,
     },

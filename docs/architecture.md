@@ -15,4 +15,4 @@ Opening a workspace mounts its editor and restores the saved snapshot. User docu
 
 Tauri grants filesystem access through the directory picker. The filesystem plugin initializes before persisted scope so the app can restore those grants on restart. The settings store records the selected folder and active workspace separately from the filesystem grants.
 
-Draw renders a dotted grid that follows the Excalidraw viewport. Workspace files use Excalidraw's portable scene format with embedded image assets and an extra camera field for Draw. The frontend bundles the editor's drawing fonts for offline use.
+Draw renders a blueprint grid with major and minor lines. It follows canvas panning and keeps its spacing fixed on screen as you zoom. Workspace files use Excalidraw's portable scene format with embedded image assets and an extra camera field for Draw. The frontend bundles the editor's drawing fonts for offline use.

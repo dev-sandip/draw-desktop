@@ -280,10 +280,22 @@ body,
 }
 
 .canvas-editor {
-  background-color: #050505;
-  background-image: radial-gradient(circle, #ffffff29 0.8px, transparent 1px);
-  background-size: var(--draw-grid-size, 24px) var(--draw-grid-size, 24px);
-  background-position: var(--draw-grid-x, -12px) var(--draw-grid-y, -12px);
+  --draw-grid-size: 24px;
+  --draw-grid-major-size: 120px;
+  --draw-grid-line: #1e1e1e;
+  --draw-grid-major-line: #313131;
+  background-color: #080808;
+  background-image:
+    linear-gradient(to right, var(--draw-grid-major-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--draw-grid-major-line) 1px, transparent 1px),
+    linear-gradient(to right, var(--draw-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--draw-grid-line) 1px, transparent 1px);
+  background-size:
+    var(--draw-grid-major-size) var(--draw-grid-major-size),
+    var(--draw-grid-major-size) var(--draw-grid-major-size),
+    var(--draw-grid-size) var(--draw-grid-size),
+    var(--draw-grid-size) var(--draw-grid-size);
+  background-position: var(--draw-grid-x, 0px) var(--draw-grid-y, 0px);
 }
 
 .canvas-editor .excalidraw.theme--dark {
@@ -325,8 +337,9 @@ body,
 }
 
 .draw-canvas-light {
-  background-color: #fafafa;
-  background-image: radial-gradient(circle, #29233b32 0.8px, transparent 1px);
+  --draw-grid-line: #dedede;
+  --draw-grid-major-line: #c0c0c0;
+  background-color: #f5f5f5;
 }
 
 .draw-native-grid {
@@ -401,6 +414,20 @@ body,
   color: var(--draw-accent);
   border-color: #54426d;
   background: #2b2140;
+}
+
+.draw-header--light {
+  --draw-surface: #f8f8fa;
+  --draw-elevated: #ebebf0;
+  --draw-border: #d8d8e0;
+  --draw-muted: #555560;
+  --draw-accent: #65439f;
+  color: #202027;
+}
+
+.draw-header--light button[aria-pressed="true"] {
+  border-color: #c0aedb;
+  background: #ebe4f6;
 }
 
 .draw-header button:focus-visible,
