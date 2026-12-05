@@ -8,12 +8,11 @@ import { CommandPalette } from "./commands/CommandPalette";
 import { createCommands } from "./commands/commands";
 import { useCommandCenter } from "./commands/useCommandCenter";
 import { TextPrompt } from "./commands/TextPrompt";
-import { isAndroid } from "./platform";
 import { WorkspaceSetup } from "./workspaces/WorkspaceSetup";
 import { useWorkspaces } from "./workspaces/useWorkspaces";
 
 export default function App() {
-  const [showEditorUI, setShowEditorUI] = useState(isAndroid);
+  const [showEditorUI, setShowEditorUI] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [textPrompt, setTextPrompt] = useState<{
     title: string;
@@ -24,11 +23,11 @@ export default function App() {
   const workspace = useWorkspaces(
     (title, value = "") =>
       new Promise<string | null>((resolve) => setTextPrompt({ title, value, resolve })),
-    () => setShowEditorUI(isAndroid),
+    () => setShowEditorUI(false),
   );
   const { folder, activeWorkspace, editorRef, flushRef } = workspace;
   const drawingFiles = useDrawingFiles(folder, activeWorkspace, editorRef, flushRef);
-  const { commandMode, toggleCommandCenter, closeCommandCenter } = useCommandCenter(
+  const { commandMode, closeCommandCenter } = useCommandCenter(
     workspace.ready && !!folder,
     !!textPrompt,
     drawingFiles.savingRef,
@@ -57,7 +56,7 @@ export default function App() {
       }
     },
     zoomToFit: () => { editorRef.current?.zoomToFit(); },
-  }).filter(({ section }) => !isAndroid || (section !== "Storage" && section !== "Display"));
+  });
 
   return (
     <main className="canvas-shell">
@@ -68,11 +67,6 @@ export default function App() {
         editorRef={editorRef}
         flushRef={flushRef}
       />
-      {isAndroid && !commandMode && !textPrompt && (
-        <button className="touch-command-button" onClick={toggleCommandCenter}>
-          Commands
-        </button>
-      )}
       {textPrompt && (
         <TextPrompt
           textPrompt={textPrompt}

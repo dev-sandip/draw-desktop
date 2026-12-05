@@ -11,8 +11,7 @@ import {
 } from "@tauri-apps/plugin-fs";
 import { load } from "@tauri-apps/plugin-store";
 import { open } from "@tauri-apps/plugin-dialog";
-import { appDataDir, join } from "@tauri-apps/api/path";
-import { isAndroid } from "./platform";
+import { join } from "@tauri-apps/api/path";
 import {
   FileHelpers,
   uniqueId,
@@ -38,12 +37,6 @@ export async function setSetting(key: string, value: unknown) {
 }
 
 export async function pickFolder(): Promise<string | null> {
-  if (isAndroid) {
-    const folder = await join(await appDataDir(), "workspaces");
-    await mkdir(folder, { recursive: true });
-    return folder;
-  }
-
   const result = await open({
     directory: true,
     recursive: true,

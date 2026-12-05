@@ -1,11 +1,20 @@
 # Changelog
 
+## 0.2.1
+
+### Changed
+
+- Limited tagged releases to desktop installers for Linux (including Arch), Windows, and macOS.
+
+### Removed
+
+- Removed Android builds, APK publishing, and Android-specific app configuration.
+
 ## 0.2.0
 
 ### Added
 
 - Added Architects Daughter, Recursive Mono Casual, and Patrick Hand to the tldraw font picker. Desktop builds bundle the fonts and their license notices.
-- Added an ARM64 Android test APK with a touch command palette and private workspace storage. Tagged builds publish the APK to GitHub Releases and GitHub Packages.
 - Added an x86_64 Arch Linux `.pkg.tar.zst` installer to the release workflow.
 - Added guides for building, releasing, and using Draw, and reused the Draw icon in the browser tab and README.
 

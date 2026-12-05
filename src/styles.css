@@ -25,20 +25,6 @@ body,
   z-index: 1;
 }
 
-.touch-command-button {
-  position: absolute;
-  inset: max(12px, env(safe-area-inset-top)) auto auto 50%;
-  z-index: 2;
-  transform: translateX(-50%);
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid #393940;
-  border-radius: 8px;
-  background: #111113;
-  color: #f4f4f5;
-  font: inherit;
-}
-
 .setup {
   position: relative;
   z-index: 2;

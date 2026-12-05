@@ -38,18 +38,6 @@ Native installers appear under `src-tauri/target/release/bundle/`. The universal
 
 On Arch Linux, install `base-devel` and the Tauri development prerequisites before building. Tauri generates a `PKGBUILD` and a payload archive in `src-tauri/target/release/bundle/pacman/`. Run `makepkg` there as a regular user to produce the `.pkg.tar.zst` installer.
 
-## Build the Android test APK
-
-Install the [Tauri Android prerequisites](https://v2.tauri.app/start/prerequisites/#android), including Java, Android SDK Platform 37, Build Tools 36.0.0, and NDK 28.2.13676358. Set `ANDROID_HOME` and `NDK_HOME` to their SDK and NDK directories.
-
-```sh
-rustup target add aarch64-linux-android
-bun run tauri android init --ci --skip-targets-install
-bun run tauri android build --ci --apk --debug --split-per-abi --target aarch64
-```
-
-The APK is under `src-tauri/gen/android/app/build/outputs/apk/`. The release job regenerates the Android project and applies the Draw launcher icon before building.
-
 ## App icon
 
 The [Draw icon source](../public/draw.svg) also serves as the web favicon. If the artwork changes, regenerate the desktop icons with `bun run tauri icon public/draw.svg`.

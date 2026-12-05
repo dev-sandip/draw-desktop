@@ -2,8 +2,6 @@
 
 Choose a folder on first launch. Draw autosaves each workspace as a `.tldraw.json` file in that folder. If access is lost, select the same folder again from the setup screen.
 
-On Android, Draw uses private app storage. Tap **Commands** to open the palette, and export any drawings you want to keep before uninstalling the app.
-
 | Shortcut | Action |
 | --- | --- |
 | Ctrl/⌘+K | Open the command palette |

@@ -96,94 +96,10 @@ jobs:
           path: src-tauri/target/release/bundle/pacman/*-x86_64.pkg.tar.zst
           if-no-files-found: error
 
-  build-android:
-    name: Build Android ARM64 test APK
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.3.14
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - uses: android-actions/setup-android@v3
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-linux-android
-
-      - name: Install Android SDK and NDK packages
-        run: |
-          sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;28.2.13676358"
-          echo "NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
-
-      - name: Initialize Android project
-        run: |
-          bun install --frozen-lockfile
-          bun run tauri android init --ci --skip-targets-install
-          icon_dir=$(mktemp -d)
-          bun run tauri icon public/draw.svg --output "$icon_dir"
-          cp -a "$icon_dir/android/." src-tauri/gen/android/app/src/main/res/
-
-      - name: Build and verify APK
-        env:
-          VITE_TLDRAW_LICENSE_KEY: ${{ secrets.VITE_TLDRAW_LICENSE_KEY }}
-        run: |
-          version=$(bun -p 'require("./src-tauri/tauri.conf.json").version')
-          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$version" ]]; then
-            echo "::error::Tag $GITHUB_REF_NAME must match the Tauri version (v$version)."
-            exit 1
-          fi
-          bun run tauri android build --ci --apk --debug --split-per-abi --target aarch64
-          mapfile -t apks < <(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk')
-          if [[ "${#apks[@]}" != 1 ]]; then
-            echo "::error::Expected one ARM64 APK, found ${#apks[@]}."
-            exit 1
-          fi
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "${apks[0]}"
-          mkdir -p android-assets
-          cp "${apks[0]}" "android-assets/Draw-v$version-android-arm64-test.apk"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: draw-android-arm64
-          path: android-assets/*.apk
-          if-no-files-found: error
-
-  package-android:
-    name: Publish APK to GitHub Packages
-    if: github.ref_type == 'tag'
-    needs: build-android
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: draw-android-arm64
-      - uses: oras-project/setup-oras@v1
-        with:
-          version: 1.3.0
-      - name: Push versioned APK to GHCR
-        env:
-          GHCR_TOKEN: ${{ github.token }}
-        run: |
-          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          apk="Draw-$GITHUB_REF_NAME-android-arm64-test.apk"
-          oras push "ghcr.io/${GITHUB_REPOSITORY,,}-android:$GITHUB_REF_NAME" \
-            --artifact-type application/vnd.draw.android.apk.v1 \
-            --annotation "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            "$apk:application/vnd.android.package-archive"
-
   release:
     name: Publish GitHub Release
     if: github.ref_type == 'tag'
-    needs: [build, build-android]
+    needs: build
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -200,7 +116,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         shell: bash
         run: |
-          for extension in deb rpm AppImage pkg.tar.zst msi exe dmg apk; do
+          for extension in deb rpm AppImage pkg.tar.zst msi exe dmg; do
             if ! compgen -G "release/*.$extension" > /dev/null; then
               echo "::error::Missing .$extension release installer."
               exit 1
@@ -209,4 +125,4 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --verify-tag \
             --title "Draw $GITHUB_REF_NAME" --generate-notes \
             release/*.deb release/*.rpm release/*.AppImage release/*.pkg.tar.zst \
-            release/*.msi release/*.exe release/*.dmg release/*.apk
+            release/*.msi release/*.exe release/*.dmg
