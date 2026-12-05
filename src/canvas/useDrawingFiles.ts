@@ -1,11 +1,16 @@
 import { useRef, type RefObject } from "react";
-import { getSnapshot, type Editor } from "tldraw";
+import {
+  CaptureUpdateAction, convertToExcalidrawElements, exportScene, getDataURL,
+  viewportCoordsToSceneCoords,
+} from "@excalidraw/excalidraw";
+import type { BinaryFileData, ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
+import { createImageId, EXPORT_BACKGROUND, serializeEditor } from "./scene";
 import { basename } from "@tauri-apps/api/path";
 import { message, open, save } from "@tauri-apps/plugin-dialog";
 import { readFile, writeFile } from "@tauri-apps/plugin-fs";
-import { join, portableSnapshot } from "../storage";
+import { join, WORKSPACE_EXTENSION } from "../storage";
 
-const IMAGE_TYPES: Record<string, string> = {
+const IMAGE_TYPES: Partial<Record<string, BinaryFileData["mimeType"]>> = {
   png: "image/png",
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
@@ -18,7 +23,7 @@ const IMAGE_TYPES: Record<string, string> = {
 export function useDrawingFiles(
   folder: string | null,
   activeWorkspace: string,
-  editorRef: RefObject<Editor | null>,
+  editorRef: RefObject<ExcalidrawImperativeAPI | null>,
   flushRef: RefObject<() => Promise<void>>,
 ) {
   const savingRef = useRef(false);
@@ -29,17 +34,17 @@ export function useDrawingFiles(
 
     savingRef.current = true;
     try {
+      const workspacePath = await join(folder, `${activeWorkspace}${WORKSPACE_EXTENSION}`);
       const target = await save({
         title: "Save drawing",
-        defaultPath: await join(folder, `${activeWorkspace}.tldraw.json`),
-        filters: [{ name: "Draw drawing", extensions: ["json"] }],
+        defaultPath: workspacePath,
+        filters: [{ name: "Excalidraw drawing", extensions: ["excalidraw"] }],
       });
       if (!target || editorRef.current !== editor) return;
 
-      await flushRef.current();
-      const json = JSON.stringify(
-        await portableSnapshot(folder, getSnapshot(editor.store)),
-      );
+      await flushRef.current().catch(() => {});
+      if (editorRef.current !== editor) return;
+      const json = serializeEditor(editor, target === workspacePath);
       await writeFile(target, new TextEncoder().encode(json));
     } catch (error) {
       console.error("Could not save drawing:", error);
@@ -67,11 +72,7 @@ export function useDrawingFiles(
     if (!folder || !editor) return;
 
     try {
-      const json = JSON.stringify(
-        await portableSnapshot(folder, getSnapshot(editor.store)),
-        null,
-        2,
-      );
+      const json = serializeEditor(editor);
       await saveBytes(
         `${activeWorkspace}.json`,
         new TextEncoder().encode(json),
@@ -84,55 +85,34 @@ export function useDrawingFiles(
     }
   }
 
-  async function exportPNG() {
+  async function exportImage(format: "png" | "svg") {
     const editor = editorRef.current;
     if (!editor) return;
 
-    try {
-      const shapeIds = [...editor.getCurrentPageShapeIds()];
-      const { blob } = await editor.toImage(shapeIds, {
-        format: "png",
-        background: true,
-        darkMode: true,
-        pixelRatio: 2,
-      });
-      await saveBytes(
-        `${activeWorkspace}.png`,
-        new Uint8Array(await blob.arrayBuffer()),
-        "png",
-        "PNG image",
-      );
-    } catch (error) {
-      console.error(error);
-      await message("Could not export PNG.", { kind: "error" });
+    const elements = editor.getSceneElements();
+    if (!elements.length) {
+      await message("There is nothing to export.");
+      return;
     }
-  }
-
-  async function exportSVG() {
-    const editor = editorRef.current;
-    if (!editor) return;
 
     try {
-      const shapeIds = [...editor.getCurrentPageShapeIds()];
-      const result = await editor.getSvgString(shapeIds, {
-        background: true,
-        darkMode: true,
-      });
+      const data = { elements, files: editor.getFiles() };
+      const { theme, viewBackgroundColor } = editor.getAppState();
+      const config = {
+        theme,
+        canvasBackgroundColor: viewBackgroundColor === "transparent" ? EXPORT_BACKGROUND : viewBackgroundColor,
+      };
 
-      if (!result?.svg) {
-        await message("There is nothing to export.");
-        return;
+      if (format === "png") {
+        const blob = await exportScene({ type: "png", data, config: { ...config, scale: 2 } });
+        await saveBytes(`${activeWorkspace}.png`, new Uint8Array(await blob.arrayBuffer()), "png", "PNG image");
+      } else {
+        const svg = await exportScene({ type: "svg", data, config });
+        await saveBytes(`${activeWorkspace}.svg`, new TextEncoder().encode(svg.outerHTML), "svg", "SVG image");
       }
-
-      await saveBytes(
-        `${activeWorkspace}.svg`,
-        new TextEncoder().encode(result.svg),
-        "svg",
-        "SVG image",
-      );
     } catch (error) {
       console.error(error);
-      await message("Could not export SVG.", { kind: "error" });
+      await message(`Could not export ${format.toUpperCase()}.`, { kind: "error" });
     }
   }
 
@@ -149,19 +129,44 @@ export function useDrawingFiles(
 
       const name = await basename(path);
       const type = IMAGE_TYPES[name.split(".").pop()?.toLowerCase() ?? ""];
+      if (!type) throw new Error("Unsupported image format");
       const bytes = await readFile(path);
+      const dataURL = await getDataURL(new File([bytes], name, { type }));
+      const image = new Image();
+      image.src = dataURL;
+      await image.decode();
       if (editorRef.current !== editor) return;
-      await editor.putExternalContent({
-        type: "files",
-        files: [new File([bytes], name, { type })],
-        point: editor.getViewportPageBounds().center,
+
+      const state = editor.getAppState();
+      const center = viewportCoordsToSceneCoords({
+        clientX: state.offsetLeft + state.width / 2,
+        clientY: state.offsetTop + state.height / 2,
+      }, state);
+      const scale = Math.min(1, state.width * 0.8 / (image.naturalWidth * state.zoom.value),
+        state.height * 0.8 / (image.naturalHeight * state.zoom.value));
+      const width = image.naturalWidth * scale;
+      const height = image.naturalHeight * scale;
+      const id = createImageId();
+      const [element] = convertToExcalidrawElements([{
+        type: "image", fileId: id, status: "saved",
+        x: center.x - width / 2, y: center.y - height / 2, width, height,
+      }]);
+      editor.addFiles([{ id, dataURL, mimeType: type, created: Date.now() }]);
+      editor.updateScene({
+        elements: [...editor.getSceneElementsIncludingDeleted(), element],
+        appState: { selectedElementIds: { [element.id]: true } },
+        captureUpdate: CaptureUpdateAction.IMMEDIATELY,
       });
-      if (editorRef.current === editor) editor.focus();
+      document.querySelector<HTMLElement>(".canvas-editor .excalidraw")?.focus();
     } catch (error) {
       console.error(error);
       await message("Could not insert the image.", { kind: "error" });
     }
   }
 
-  return { saveDrawing, exportJSON, exportPNG, exportSVG, insertImage, savingRef };
+  return {
+    saveDrawing, exportJSON, insertImage, savingRef,
+    exportPNG: () => exportImage("png"),
+    exportSVG: () => exportImage("svg"),
+  };
 }

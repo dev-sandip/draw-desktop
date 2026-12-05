@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { ask, message, open } from "@tauri-apps/plugin-dialog";
-import { basename } from "@tauri-apps/api/path";
+import { basename, dirname } from "@tauri-apps/api/path";
 import { readTextFile } from "@tauri-apps/plugin-fs";
-import { createTLStore, parseTldrawJsonFile, type Editor } from "tldraw";
+import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
+import { readScene, serializeScene } from "../canvas/scene";
 import {
   deleteWorkspaceFile,
   folderIsUsable,
@@ -14,6 +15,7 @@ import {
   sanitizeName,
   setSetting,
   writeWorkspace,
+  WORKSPACE_EXTENSION,
 } from "../storage";
 
 const DEFAULT_NAME = "My canvas";
@@ -28,9 +30,8 @@ async function getFolderSelection(path: string) {
 
 export function useWorkspaces(
   askText: (title: string, value?: string) => Promise<string | null>,
-  onWorkspaceChange: () => void,
 ) {
-  const editorRef = useRef<Editor | null>(null);
+  const editorRef = useRef<ExcalidrawImperativeAPI | null>(null);
   const flushRef = useRef<() => Promise<void>>(async () => {});
   const flushWorkspace = () => flushRef.current();
 
@@ -83,7 +84,6 @@ export function useWorkspaces(
       setWorkspaces(selection.workspaces);
       setActiveWorkspace(selection.activeWorkspace);
       setFolder(picked);
-      onWorkspaceChange();
     } catch (error) {
       console.error(error);
       await message("Could not use that folder.", { kind: "error" });
@@ -94,16 +94,22 @@ export function useWorkspaces(
     const name = input ? sanitizeName(input) : "";
     if (!name) return;
 
-    setWorkspaces((items) =>
-      items.includes(name) ? items : [...items, name].sort(),
-    );
-    setActiveWorkspace(name);
-    onWorkspaceChange();
+    try {
+      await flushWorkspace();
+      setWorkspaces((items) => items.includes(name) ? items : [...items, name].sort());
+      setActiveWorkspace(name);
+    } catch {
+      await message("Could not save the current workspace.", { kind: "error" });
+    }
   }
 
-  function switchWorkspace(name: string) {
-    setActiveWorkspace(name);
-    onWorkspaceChange();
+  async function switchWorkspace(name: string) {
+    try {
+      await flushWorkspace();
+      setActiveWorkspace(name);
+    } catch {
+      await message("Could not save the current workspace.", { kind: "error" });
+    }
   }
 
   async function renameWorkspace() {
@@ -163,45 +169,45 @@ export function useWorkspaces(
   }
 
   async function openDrawing() {
-    const editor = editorRef.current;
-    if (!folder || !editor) return;
+    if (!folder) return;
 
     try {
       const file = await open({
         title: "Open drawing",
-        filters: [{ name: "tldraw drawing", extensions: ["json", "tldr"] }],
+        filters: [{ name: "Drawings", extensions: ["excalidraw", "json", "tldr"] }],
       });
       if (typeof file !== "string") return;
 
       const filename = await basename(file);
       const existing = await listWorkspaces(folder);
       const fileNameWithoutExtension = filename.replace(
-        /(?:\.tldraw\.json|\.json|\.tldr)$/i,
+        /(?:\.excalidraw|\.tldraw\.json|\.json|\.tldr)$/i,
         "",
       );
       if (
         existing.includes(fileNameWithoutExtension) &&
-        file === (await join(folder, `${fileNameWithoutExtension}.tldraw.json`))
+        file === (await join(folder, `${fileNameWithoutExtension}${WORKSPACE_EXTENSION}`))
       ) {
-        await flushWorkspace();
-        switchWorkspace(fileNameWithoutExtension);
+        await switchWorkspace(fileNameWithoutExtension);
         return;
       }
 
-      const json = await readTextFile(file);
-      const data = JSON.parse(json);
-      const schema = editor.store.schema;
-      // Draw snapshots and standard .tldr files use different document layouts
-      const result = data?.document?.store && data.document.schema
-        ? { ok: true as const, value: createTLStore({ schema, snapshot: data }) }
-        : parseTldrawJsonFile({ json, schema });
-      if (!result.ok) throw new Error(result.error.type);
-      const parsed = result.value;
-      let snapshot;
-      try {
-        snapshot = { document: parsed.getStoreSnapshot(), session: data.session };
-      } finally {
-        parsed.dispose();
+      const source = await readTextFile(file);
+      const data = JSON.parse(source);
+      let json: string;
+      if (data?.type === "excalidraw") {
+        const parsed = await readScene(source);
+        json = serializeScene(parsed.elements ?? [], parsed.appState ?? {}, parsed.files ?? {});
+      } else {
+        const { importTldraw } = await import("../canvas/importTldraw");
+        const converted = await importTldraw(data, await dirname(file));
+        const details = [
+          "This will create an Excalidraw copy of your tldraw drawing. Fonts and styling may change.",
+          converted.pageCount > 1 ? "Pages will be arranged side by side." : "",
+          converted.unsupported.length ? `Simplified or skipped: ${converted.unsupported.join(", ")}.` : "",
+        ].filter(Boolean).join("\n");
+        if (!await ask(details, { title: "Import tldraw drawing" })) return;
+        json = converted.json;
       }
 
       const base = sanitizeName(fileNameWithoutExtension) || DEFAULT_NAME;
@@ -213,14 +219,13 @@ export function useWorkspaces(
         name = `${base} (${suffix})`;
       }
 
-      if (editorRef.current !== editor) return;
       await flushWorkspace();
-      await writeWorkspace(folder, name, JSON.stringify(snapshot), true);
+      await writeWorkspace(folder, name, json, true);
       setWorkspaces((items) => [...new Set([...items, ...existing, name])].sort());
-      switchWorkspace(name);
+      await switchWorkspace(name);
     } catch (error) {
       console.error(error);
-      await message("Could not open the tldraw drawing.", {
+      await message("Could not open the drawing.", {
         kind: "error",
       });
     }

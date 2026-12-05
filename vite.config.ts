@@ -11,7 +11,12 @@ export default defineConfig(() => ({
     rolldownOptions: {
       output: {
         codeSplitting: {
-          groups: [{ name: "vendor", test: /[\\/]node_modules[\\/]/, maxSize: 900_000 }],
+          groups: [{
+            // Keep the pinned Excalidraw workers from importing the Draw window entry point
+            name: "excalidraw-worker-common",
+            test: /[\\/]@excalidraw[\\/]excalidraw[\\/]dist[\\/]prod[\\/]chunk-(A66AFZZU|SRAX5OIU)\.js$/,
+            includeDependenciesRecursively: false,
+          }],
         },
       },
     },

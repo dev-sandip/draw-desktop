@@ -2,18 +2,18 @@
 
 <img src="public/draw.svg" alt="Draw app icon" width="88" height="88" />
 
-Draw is a dark, keyboard-driven drawing canvas for Linux, Windows, and macOS. It uses Tauri and tldraw.
+Draw is a dark, keyboard-driven drawing canvas for Linux, Windows, and macOS. It uses Tauri and Excalidraw.
 
 🌐 [Try Draw on the web](https://draw.thesandip.dev) · ⬇️ [Download Draw](https://github.com/dev-sandip/draw-desktop/releases)
 
 ## Downloads
 
-| Platform | Installers |
-| --- | --- |
-| 🐧 Linux x64 | `.deb` for Debian and Ubuntu, `.rpm` for RPM-based distributions, or `.AppImage` |
-| 🐧 Arch Linux x86_64 | `.pkg.tar.zst` for pacman |
-| 🪟 Windows x64 | `.msi` or `.exe` installer |
-| 🍎 macOS (Apple Silicon and Intel) | Universal `.dmg` |
+| Platform | Installers | Portable download |
+| --- | --- | --- |
+| 🐧 Linux x64 | `.deb`, `.rpm`, `.AppImage` | `draw-linux-x64-portable.tar.gz` |
+| 🐧 Arch Linux x86_64 | `.pkg.tar.zst` | Linux x64 portable archive |
+| 🪟 Windows x64 | `.msi`, setup `.exe` | `draw-windows-x64-portable.exe` |
+| 🍎 macOS (Apple Silicon and Intel) | Universal `.dmg` | `draw-macos-universal-portable.zip` |
 
 The release workflow does not configure Windows code signing or Apple Developer ID signing and notarization. Your OS may show a warning when you open the installer.
 
@@ -25,7 +25,7 @@ The release workflow does not configure Windows code signing or Apple Developer 
 | Ctrl/⌘+S | Save an editable drawing under a chosen filename |
 | Ctrl/⌘+Shift+S | Choose PNG, SVG, or JSON export |
 
-Choose a workspace folder the first time you launch Draw. Workspaces autosave as `.tldraw.json` files, and Draw caches inserted and pasted images alongside them. Manually saved drawings and JSON exports embed cached images so they can be moved separately.
+Choose a workspace folder the first time you launch Draw. Workspaces autosave as `.excalidraw` files with embedded images. Use **Open file** to import an existing Excalidraw or tldraw drawing.
 
 ## Documentation
 
@@ -39,6 +39,6 @@ Choose a workspace folder the first time you launch Draw. Workspaces autosave as
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the local commit hook and pull request process.
 
-Draw's original source code and documentation are available under the [MIT License](LICENSE). The [tldraw SDK](https://tldraw.dev/community/license) and other third-party components retain their own licenses.
+Draw's original source code and documentation are available under the [MIT License](LICENSE). The [Excalidraw editor](https://github.com/excalidraw/excalidraw) and other third-party components retain their own licenses.
 
 Built by [@dev-sandip](https://github.com/dev-sandip).

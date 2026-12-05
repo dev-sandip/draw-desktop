@@ -12,11 +12,10 @@ Install Bun, Rust stable, and the [Tauri prerequisites](https://v2.tauri.app/sta
 
 ```sh
 bun install --frozen-lockfile
-bun run fonts:bundle
 bun run tauri dev
 ```
 
-The font command downloads the three optional canvas typefaces and their SIL Open Font License notices from the [upstream sources](../src/canvas/fontSources.json). You can reuse the downloads on subsequent builds. During development, Draw can also load those fonts directly from the upstream URLs when the local files are absent. The default tldraw typefaces remain available.
+Development and builds prepare the local font and icon assets. The three Draw typefaces are bundled with their SIL Open Font License notices in [drawing-fonts](../src/assets/drawing-fonts). Diagram symbols come from [Lucide](https://lucide.dev/) and technology logos from the [Iconify SVG Logos set](https://icon-sets.iconify.design/logos/).
 
 `bun run build` type-checks and builds the frontend into `dist/`. Use `bun run tauri dev` to test native file access, dialogs, clipboard behavior, and window commands.
 
@@ -41,5 +40,3 @@ On Arch Linux, install `base-devel` and the Tauri development prerequisites befo
 ## App icon
 
 The [Draw icon source](../public/draw.svg) also serves as the web favicon. If the artwork changes, regenerate the desktop icons with `bun run tauri icon public/draw.svg`.
-
-When using a tldraw license key for a local build, put `VITE_TLDRAW_LICENSE_KEY=your-key` in the root `.env` file. See [tldraw's license documentation](https://tldraw.dev/sdk-features/license-key) for host coverage and production requirements.

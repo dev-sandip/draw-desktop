@@ -1,40 +1,109 @@
-import { useMemo, type RefObject } from "react";
-import { Tldraw, type Editor } from "tldraw";
-import { workspaceAssets } from "../storage";
-import { fontTranslations } from "./fonts";
-import { themes } from "./theme";
+import { useCallback, useRef, useState, type RefObject } from "react";
+import { Command, LayoutGrid, PanelTop, X } from "lucide-react";
+import { Excalidraw } from "@excalidraw/excalidraw";
+import type { ExcalidrawImperativeAPI, ExcalidrawProps } from "@excalidraw/excalidraw/types";
+import { IconPicker } from "./IconPicker";
+import { fontProviders } from "./fonts";
+import { focusDrawing } from "./insertElements";
+import type { useDrawingLibrary } from "./useDrawingLibrary";
 import { useWorkspaceEditor } from "./useWorkspaceEditor";
-
-const LICENSE_KEY = import.meta.env.VITE_TLDRAW_LICENSE_KEY;
-const components = { ContextMenu: null };
-const overrides = { translations: fontTranslations };
 
 type DrawingCanvasProps = {
   folder: string;
   workspace: string;
   showEditorUI: boolean;
-  editorRef: RefObject<Editor | null>;
+  editorRef: RefObject<ExcalidrawImperativeAPI | null>;
   flushRef: RefObject<() => Promise<void>>;
+  library: ReturnType<typeof useDrawingLibrary>;
+  openCommands: () => void;
+  toggleTools: () => void;
 };
 
-export function DrawingCanvas({ folder, workspace, showEditorUI, editorRef, flushRef }: DrawingCanvasProps) {
-  const assets = useMemo(() => workspaceAssets(folder), [folder]);
-  const onMount = useWorkspaceEditor(folder, workspace, editorRef, flushRef);
+export function DrawingCanvas({
+  folder, workspace, showEditorUI, editorRef, flushRef, library, openCommands, toggleTools,
+}: DrawingCanvasProps) {
+  const container = useRef<HTMLDivElement>(null);
+  const [editor, setEditor] = useState<ExcalidrawImperativeAPI | null>(null);
+  const [iconsOpen, setIconsOpen] = useState(false);
+  const { scene, loadFailed, saveFailed, onChange } = useWorkspaceEditor(folder, workspace, editorRef, flushRef);
+  const initialize = useCallback((api: ExcalidrawImperativeAPI) => {
+    editorRef.current = api;
+    setEditor(api);
+  }, [editorRef]);
+  const getInitialData = useCallback(() => scene ? { ...scene, libraryItems: library.getItems() } : null,
+    [scene, library.getItems]);
+
+  const handleChange: NonNullable<ExcalidrawProps["onChange"]> = (elements, state, files) => {
+    const canvas = container.current;
+    const style = canvas?.style;
+    const zoom = state.zoom.value;
+    let spacing = 24 * zoom;
+    while (spacing < 12) spacing *= 2;
+    style?.setProperty("--draw-grid-size", `${spacing}px`);
+    style?.setProperty("--draw-grid-x", `${(state.scrollX * zoom) % spacing - spacing / 2}px`);
+    style?.setProperty("--draw-grid-y", `${(state.scrollY * zoom) % spacing - spacing / 2}px`);
+    canvas?.classList.toggle("draw-canvas-light", state.theme === "light");
+    canvas?.classList.toggle("draw-native-grid", state.gridModeEnabled);
+    if (state.openSidebar) setIconsOpen(false);
+    onChange(elements, state, files);
+  };
+
+  function toggleIcons() {
+    editor?.toggleSidebar({ name: null, force: false });
+    setIconsOpen((value) => !value);
+  }
 
   return (
-    <div className="canvas-editor">
-      <Tldraw
-        key={JSON.stringify([folder, workspace])}
-        licenseKey={LICENSE_KEY || undefined}
-        hideUi={!showEditorUI}
-        components={components}
-        overrides={overrides}
-        colorScheme="dark"
-        initialTheme="default"
-        themes={themes}
-        assets={assets}
-        onMount={onMount}
-      />
+    <div className={showEditorUI ? "draw-shell" : "draw-shell draw-shell--quiet"}>
+      {showEditorUI && (
+        <header className="draw-header">
+          <button type="button" className="draw-brand" onClick={openCommands} title="Open command palette">
+            <img alt="" src={`${import.meta.env.BASE_URL}draw.svg`} /><span>Draw</span>
+          </button>
+          <span className="draw-header-divider" />
+          <span className="draw-workspace" title={workspace}>{workspace}</span>
+          <div className="draw-header-actions">
+            {editor && (
+              <button type="button" aria-label="Diagram icons" title="Diagram icons" aria-pressed={iconsOpen} onClick={toggleIcons}>
+                <LayoutGrid size={16} /><span>Diagram icons</span>
+              </button>
+            )}
+            <button type="button" aria-label="Hide editor tools" title="Hide editor tools" onClick={() => {
+              setIconsOpen(false);
+              toggleTools();
+              focusDrawing();
+            }}>
+              <PanelTop size={16} />
+            </button>
+            <button type="button" aria-label="Open command palette" title="Open command palette" onClick={openCommands}><Command size={16} /></button>
+          </div>
+        </header>
+      )}
+      <div ref={container} className="canvas-editor draw-engine">
+        {scene && library.ready && (
+          <Excalidraw
+            onInitialize={initialize}
+            initialData={getInitialData}
+            name={workspace}
+            ui={showEditorUI}
+            fontProviders={fontProviders}
+            onChange={handleChange}
+            onLibraryChange={library.onLibraryChange}
+            autoFocus
+          />
+        )}
+        {loadFailed && <p className="canvas-status" role="alert">Could not open this workspace. Use Ctrl/⌘+K to switch workspaces.</p>}
+        {saveFailed && <p className="canvas-status" role="alert">Autosave failed. Use Ctrl/⌘+S to save a copy.</p>}
+      </div>
+      {showEditorUI && editor && iconsOpen && (
+        <aside className="draw-sidebar" aria-label="Diagram icons">
+          <header>
+            <h2>Diagram icons</h2>
+            <button type="button" aria-label="Close icon picker" title="Close icon picker" onClick={() => { setIconsOpen(false); focusDrawing(); }}><X size={17} /></button>
+          </header>
+          <IconPicker editor={editor} />
+        </aside>
+      )}
     </div>
   );
 }

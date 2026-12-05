@@ -1,86 +1,101 @@
-import { useRef, type RefObject } from "react";
-import { getSnapshot, loadSnapshot, type Editor } from "tldraw";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { hashElementsVersion } from "@excalidraw/excalidraw";
+import type { ExcalidrawImperativeAPI, ExcalidrawProps, ExcalidrawInitialDataState } from "@excalidraw/excalidraw/types";
 import { readWorkspace, writeWorkspace } from "../storage";
+import { defaultDrawingFont, drawingFontTopPicks } from "./fonts";
+import { readScene, serializeScene, serializeWorkspace } from "./scene";
+
+let pendingWrite = Promise.resolve();
 
 export function useWorkspaceEditor(
   folder: string,
   workspace: string,
-  editorRef: RefObject<Editor | null>,
+  editorRef: RefObject<ExcalidrawImperativeAPI | null>,
   flushRef: RefObject<() => Promise<void>>,
 ) {
-  const pendingWrite = useRef(Promise.resolve());
+  const [scene, setScene] = useState<ExcalidrawInitialDataState>();
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const draft = useRef<Parameters<NonNullable<ExcalidrawProps["onChange"]>> | null>(null);
+  const lastChange = useRef<{ key: string; files: NonNullable<typeof draft.current>[2] } | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const lastWrite = useRef(Promise.resolve());
 
-  function queueWrite(json: string) {
-    // Prevent a slow autosave from overtaking a newer snapshot
-    const write = pendingWrite.current.then(() => writeWorkspace(folder, workspace, json));
-    pendingWrite.current = write.catch(() => {});
-    return write;
-  }
+  const flush = useCallback(async () => {
+    window.clearTimeout(timer.current);
+    const current = draft.current;
+    if (!current) return lastWrite.current;
+    draft.current = null;
 
-  function handleMount(editor: Editor) {
-    editorRef.current = editor;
+    const write = pendingWrite.then(() =>
+      writeWorkspace(folder, workspace, serializeWorkspace(...current)),
+    );
+    lastWrite.current = write;
+    pendingWrite = write.catch((error) => {
+      console.error("Autosave failed:", error);
+      if (lastWrite.current === write) draft.current ??= current;
+    });
+    try {
+      await write;
+      setSaveFailed(false);
+    } catch (error) {
+      setSaveFailed(true);
+      throw error;
+    }
+  }, [folder, workspace]);
 
-    let timer: number | undefined;
-    let dirty = false;
+  useEffect(() => {
     let cancelled = false;
-    let unlisten: (() => void) | undefined;
-
-    const flush = async () => {
-      window.clearTimeout(timer);
-      if (!dirty) return pendingWrite.current;
-      dirty = false;
-      try {
-        await queueWrite(JSON.stringify(getSnapshot(editor.store)));
-      } catch (error) {
-        console.error("Autosave failed:", error);
-      }
-    };
-
     flushRef.current = flush;
 
-    (async () => {
+    async function load() {
       try {
-        // Reopening a workspace can race with the outgoing editor's final autosave
-        await pendingWrite.current;
+        await pendingWrite;
         if (cancelled) return;
-        const text = await readWorkspace(folder, workspace);
+        const json = await readWorkspace(folder, workspace);
         if (cancelled) return;
-
-        if (text) {
-          loadSnapshot(editor.store, JSON.parse(text));
-        } else {
-          await queueWrite(JSON.stringify(getSnapshot(editor.store)));
+        const initial: ExcalidrawInitialDataState = json ? await readScene(json) : {
+          appState: {
+            theme: "dark", viewBackgroundColor: "transparent",
+            currentItemFontFamily: defaultDrawingFont, fontTopPicks: drawingFontTopPicks,
+          },
+        };
+        if (cancelled) return;
+        if (!json) {
+          const write = writeWorkspace(folder, workspace, serializeScene([], {}, {}), true);
+          pendingWrite = write.catch(() => {});
+          await write;
         }
+        if (!cancelled) setScene(initial);
       } catch (error) {
         console.error("Could not load workspace:", error);
+        if (!cancelled) setLoadFailed(true);
       }
+    }
 
-      if (cancelled) return;
-
-      // Restore the grid after loading because the snapshot can supply its own grid setting
-      editor.user.updateUserPreferences({ colorScheme: "dark" });
-      editor.updateInstanceState({ isGridMode: true });
-
-      unlisten = editor.store.listen(
-        () => {
-          dirty = true;
-          window.clearTimeout(timer);
-          timer = window.setTimeout(flush, 600);
-        },
-        { scope: "document", source: "user" },
-      );
-    })();
-
+    void load();
     return () => {
       cancelled = true;
-      unlisten?.();
-      void flush();
-      if (editorRef.current === editor) {
-        editorRef.current = null;
-        flushRef.current = async () => {};
-      }
+      void flush().catch(() => {});
+      editorRef.current = null;
+      flushRef.current = async () => {};
     };
-  }
+  }, [editorRef, flush, flushRef, folder, workspace]);
 
-  return handleMount;
+  const onChange: NonNullable<ExcalidrawProps["onChange"]> = (elements, state, files) => {
+    if (state.isLoading) return;
+    const key = JSON.stringify([
+      hashElementsVersion(elements), elements.length, state.scrollX, state.scrollY, state.zoom.value,
+      state.theme, state.viewBackgroundColor, state.gridModeEnabled, state.gridSize, state.gridStep,
+      state.currentItemFontFamily, state.fontTopPicks,
+    ]);
+    const previous = lastChange.current;
+    if (previous?.key === key && previous.files === files) return;
+    lastChange.current = { key, files };
+    draft.current = [elements, state, files];
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => void flush().catch(() => {}), 600);
+  };
+
+  return { scene, loadFailed, saveFailed, onChange };
 }

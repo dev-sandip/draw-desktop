@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0
+
+### Added
+
+- Added a searchable diagram icon picker with bundled architecture and cloud icons, plus online Devicon and Lucide catalogs. Offline mode retains the bundled icons.
+- Added persistent Excalidraw libraries with desktop import and export for `.excalidrawlib` files.
+- Added installer-free release downloads for Linux x64, Windows x64, and universal macOS.
+
+### Changed
+
+- Replaced the tldraw editor with Excalidraw and moved its toolbar into Draw’s bottom dock. Hiding editor tools also hides the top bar and icon picker.
+- Workspaces now autosave as `.excalidraw` files with embedded images and preserved viewport settings. Existing tldraw drawings can be imported into separate workspaces.
+- Restored Architects Daughter, Recursive Mono Casual, and Patrick Hand as bundled canvas fonts.
+
+### Removed
+
+- Removed the tldraw editor runtime and the unused direct Rust serialization dependencies. The tldraw schema library remains available for legacy imports.
+
 ## 0.2.2
 
 ### Added

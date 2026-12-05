@@ -15,7 +15,7 @@ type CommandOptions = {
   saveDrawing: Action;
   openDrawing: Action;
   createWorkspace: Action;
-  switchWorkspace: (name: string) => void;
+  switchWorkspace: (name: string) => Promise<void>;
   renameWorkspace: Action;
   deleteWorkspace: Action;
   changeFolder: Action;
@@ -26,11 +26,14 @@ type CommandOptions = {
   exportSVG: Action;
   exportJSON: Action;
   insertImage: Action;
+  importLibrary: Action;
+  exportLibrary: Action;
 };
 
 export const SECTIONS = [
   "Workspaces",
   "Storage",
+  "Library",
   "Appearance",
   "Display",
   "Canvas",
@@ -40,13 +43,13 @@ export const SECTIONS = [
 export function createCommands({
   folder, workspaces, activeWorkspace, showEditorUI, saveDrawing, openDrawing, createWorkspace,
   switchWorkspace, renameWorkspace, deleteWorkspace, changeFolder, toggleEditorUI,
-  setFullscreen, zoomToFit, exportPNG, exportSVG, exportJSON, insertImage,
+  setFullscreen, zoomToFit, exportPNG, exportSVG, exportJSON, insertImage, importLibrary, exportLibrary,
 }: CommandOptions): Command[] {
   return [
     {
       id: "open-file",
       title: "Open file",
-      description: "Open a tldraw JSON or .tldr drawing as a workspace",
+      description: "Open an Excalidraw or tldraw drawing as a workspace",
       section: "Workspaces",
       action: openDrawing,
     },
@@ -94,9 +97,23 @@ export function createCommands({
       action: changeFolder,
     },
     {
+      id: "import-library",
+      title: "Import Excalidraw library",
+      description: "Open an .excalidrawlib file",
+      section: "Library",
+      action: importLibrary,
+    },
+    {
+      id: "export-library",
+      title: "Export Excalidraw library",
+      description: "Save the library as an .excalidrawlib file",
+      section: "Library",
+      action: exportLibrary,
+    },
+    {
       id: "toggle-ui",
       title: showEditorUI ? "Hide editor tools" : "Show editor tools",
-      description: "Toggle tldraw toolbar and panels",
+      description: "Toggle the drawing toolbar and panels",
       section: "Appearance",
       action: toggleEditorUI,
     },

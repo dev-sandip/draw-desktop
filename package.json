@@ -1,32 +1,36 @@
 {
   "name": "draw-desktop",
   "private": true,
-  "version": "0.2.2",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "build:desktop": "bun run fonts:bundle && bun run build",
-    "fonts:bundle": "bun scripts/fetch-fonts.ts",
+    "dev": "bun run assets:bundle && vite",
+    "build": "bun run assets:bundle && tsc && vite build",
+    "build:desktop": "bun run build",
+    "fonts:bundle": "bun scripts/bundle-fonts.ts",
+    "assets:bundle": "bun run fonts:bundle && bun scripts/bundle-icons.ts",
     "preview": "vite preview",
     "tauri": "tauri"
   },
   "dependencies": {
+    "@excalidraw/excalidraw": "0.18.0-4372494",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-dialog": "~2",
     "@tauri-apps/plugin-fs": "~2",
     "@tauri-apps/plugin-opener": "^2",
     "@tauri-apps/plugin-store": "~2",
+    "@tldraw/tlschema": "5.7.0",
+    "lucide-react": "0.577.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "tldraw": "^5.7.0"
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@iconify-json/logos": "1.2.21",
+    "@tauri-apps/cli": "^2",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^6.0.2",
     "typescript": "~6.0.3",
-    "vite": "^8.0.16",
-    "@tauri-apps/cli": "^2"
+    "vite": "^8.0.16"
   }
 }

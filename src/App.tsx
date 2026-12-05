@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import "tldraw/tldraw.css";
+import "@excalidraw/excalidraw/index.css";
 import "./styles.css";
 import { DrawingCanvas } from "./canvas/DrawingCanvas";
+import { useDrawingLibrary } from "./canvas/useDrawingLibrary";
+import { focusDrawing } from "./canvas/insertElements";
 import { useDrawingFiles } from "./canvas/useDrawingFiles";
 import { CommandPalette } from "./commands/CommandPalette";
 import { createCommands } from "./commands/commands";
@@ -12,7 +14,7 @@ import { WorkspaceSetup } from "./workspaces/WorkspaceSetup";
 import { useWorkspaces } from "./workspaces/useWorkspaces";
 
 export default function App() {
-  const [showEditorUI, setShowEditorUI] = useState(false);
+  const [showEditorUI, setShowEditorUI] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [textPrompt, setTextPrompt] = useState<{
     title: string;
@@ -23,30 +25,49 @@ export default function App() {
   const workspace = useWorkspaces(
     (title, value = "") =>
       new Promise<string | null>((resolve) => setTextPrompt({ title, value, resolve })),
-    () => setShowEditorUI(false),
   );
+  const toggleTools = () => setShowEditorUI((value) => !value);
   const { folder, activeWorkspace, editorRef, flushRef } = workspace;
+  const library = useDrawingLibrary(editorRef);
   const drawingFiles = useDrawingFiles(folder, activeWorkspace, editorRef, flushRef);
-  const { commandMode, closeCommandCenter } = useCommandCenter(
+  const { commandMode, openCommandCenter, closeCommandCenter } = useCommandCenter(
     workspace.ready && !!folder,
     !!textPrompt,
     drawingFiles.savingRef,
     drawingFiles.saveDrawing,
   );
 
+  useEffect(() => {
+    if (!commandMode && !textPrompt && document.activeElement === document.body) {
+      focusDrawing();
+    }
+  }, [commandMode, textPrompt]);
+
   if (!workspace.ready) return <main className="canvas-shell" />;
   if (!folder) {
     return <WorkspaceSetup lastFolder={workspace.lastFolder} chooseFolder={workspace.chooseFolder} />;
   }
 
+  function zoomToFit() {
+    const editor = editorRef.current;
+    if (editor?.getSceneElements().length) {
+      void editor.setViewport({
+        target: editor.getSceneElements(), fit: "contain",
+        offsets: { top: 44, left: 24, right: 24, bottom: 76 },
+      });
+      focusDrawing();
+    }
+  }
+
   const commands = createCommands({
     ...workspace,
     ...drawingFiles,
+    ...library,
     folder,
     showEditorUI,
     saveDrawing: drawingFiles.saveDrawing,
     changeFolder: workspace.chooseFolder,
-    toggleEditorUI: () => setShowEditorUI((value) => !value),
+    toggleEditorUI: toggleTools,
     async setFullscreen(value) {
       try {
         await getCurrentWindow().setFullscreen(value);
@@ -55,17 +76,21 @@ export default function App() {
         console.error("Fullscreen failed:", error);
       }
     },
-    zoomToFit: () => { editorRef.current?.zoomToFit(); },
+    zoomToFit,
   });
 
   return (
     <main className="canvas-shell">
       <DrawingCanvas
+        key={JSON.stringify([folder, activeWorkspace])}
         folder={folder}
         workspace={activeWorkspace}
         showEditorUI={showEditorUI}
         editorRef={editorRef}
         flushRef={flushRef}
+        library={library}
+        openCommands={openCommandCenter}
+        toggleTools={toggleTools}
       />
       {textPrompt && (
         <TextPrompt

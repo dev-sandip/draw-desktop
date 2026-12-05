@@ -55,25 +55,52 @@ jobs:
       - name: Install frontend dependencies
         run: bun install --frozen-lockfile
 
-      - name: Check release tag
-        if: github.ref_type == 'tag'
+      - name: Check release version
         shell: bash
         run: |
-          version=$(bun -p 'require("./src-tauri/tauri.conf.json").version')
-          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
-            echo "::error::Tag $GITHUB_REF_NAME must match the Tauri version (v$version)."
-            exit 1
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            bun scripts/check-release-version.ts "$GITHUB_REF_NAME"
+          else
+            bun scripts/check-release-version.ts
           fi
 
       - name: Build installers
         uses: tauri-apps/tauri-action@v1
-        env:
-          VITE_TLDRAW_LICENSE_KEY: ${{ secrets.VITE_TLDRAW_LICENSE_KEY }}
         with:
           tauriScript: bun run tauri
           args: ${{ matrix.args }}
           uploadWorkflowArtifacts: true
           workflowArtifactNamePattern: draw-[platform]-[arch]-[bundle]
+
+      - name: Package Linux portable binary
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          mkdir -p portable
+          tar -czf portable/draw-linux-x64-portable.tar.gz \
+            -C src-tauri/target/release draw-desktop
+
+      - name: Collect Windows portable executable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path portable
+          Copy-Item src-tauri/target/release/draw-desktop.exe portable/draw-windows-x64-portable.exe
+
+      - name: Archive macOS portable application
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          mkdir -p portable
+          ditto -c -k --sequesterRsrc --keepParent \
+            src-tauri/target/universal-apple-darwin/release/bundle/macos/Draw.app \
+            portable/draw-macos-universal-portable.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: draw-portable-${{ runner.os }}
+          path: portable/
+          if-no-files-found: error
 
       - name: Package Arch Linux x86_64
         if: runner.os == 'Linux'
@@ -104,25 +131,47 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           pattern: draw-*
           path: release
           merge-multiple: true
 
-      - name: Publish installers
+      - name: Publish installers and portable downloads
         env:
-          GH_TOKEN: ${{ secrets.ACTION_TOKEN }}
+          GH_TOKEN: ${{ secrets.ACTION_TOKEN || github.token }}
           GH_REPO: ${{ github.repository }}
         shell: bash
         run: |
-          for extension in deb rpm AppImage pkg.tar.zst msi exe dmg; do
-            if ! compgen -G "release/*.$extension" > /dev/null; then
-              echo "::error::Missing .$extension release installer."
+          shopt -s nullglob
+          assets=()
+          for pattern in '*.deb' '*.rpm' '*.AppImage' '*.pkg.tar.zst' '*.msi' '*setup.exe' '*.dmg'; do
+            matches=(release/$pattern)
+            if (( ${#matches[@]} == 0 )); then
+              echo "::error::Missing $pattern installer."
               exit 1
             fi
+            assets+=("${matches[@]}")
           done
+          for portable in draw-linux-x64-portable.tar.gz draw-windows-x64-portable.exe draw-macos-universal-portable.zip; do
+            if [[ ! -s "release/$portable" ]]; then
+              echo "::error::Missing $portable."
+              exit 1
+            fi
+            assets+=("release/$portable")
+          done
+
+          version="${GITHUB_REF_NAME#v}"
+          awk -v heading="## $version" '
+            $0 == heading { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::error::Missing changelog entry for $version."
+            exit 1
+          fi
+
           gh release create "$GITHUB_REF_NAME" --verify-tag \
-            --title "Draw $GITHUB_REF_NAME" --generate-notes \
-            release/*.deb release/*.rpm release/*.AppImage release/*.pkg.tar.zst \
-            release/*.msi release/*.exe release/*.dmg
+            --title "Draw $GITHUB_REF_NAME" --notes-file release-notes.md "${assets[@]}"

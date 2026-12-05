@@ -9,6 +9,7 @@ export function useCommandCenter(
 ) {
   const [commandMode, setCommandMode] = useState<CommandMode | null>(null);
   const saveFromShortcut = useEffectEvent(saveDrawing);
+  const openCommandCenter = () => setCommandMode("all");
   const closeCommandCenter = () => setCommandMode(null);
 
   useEffect(() => {
@@ -39,5 +40,5 @@ export function useCommandCenter(
     return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, [enabled, promptOpen, savingRef]);
 
-  return { commandMode, closeCommandCenter };
+  return { commandMode, openCommandCenter, closeCommandCenter };
 }

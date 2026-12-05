@@ -278,3 +278,316 @@ body,
   border-color: #a78bfa;
   color: #ddd0ff;
 }
+
+.canvas-editor {
+  background-color: #050505;
+  background-image: radial-gradient(circle, #ffffff29 0.8px, transparent 1px);
+  background-size: var(--draw-grid-size, 24px) var(--draw-grid-size, 24px);
+  background-position: var(--draw-grid-x, -12px) var(--draw-grid-y, -12px);
+}
+
+.canvas-editor .excalidraw.theme--dark {
+  --color-primary: #a78bfa;
+  --ui-font: "Draw UI", system-ui, sans-serif;
+  background: transparent;
+}
+
+.canvas-status {
+  position: absolute;
+  inset: auto 16px 16px;
+  width: fit-content;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #393940;
+  border-radius: 8px;
+  background: #111113;
+  font-size: 13px;
+}
+
+.draw-shell {
+  --draw-header-height: 48px;
+  --draw-surface: #141418;
+  --draw-elevated: #212128;
+  --draw-border: #32323c;
+  --draw-muted: #aaaab6;
+  --draw-accent: #c3afff;
+  position: absolute;
+  inset: 0;
+}
+
+.draw-shell--quiet {
+  --draw-header-height: 0px;
+}
+
+.draw-engine {
+  inset: var(--draw-header-height) 0 0;
+  height: auto;
+}
+
+.draw-canvas-light {
+  background-color: #fafafa;
+  background-image: radial-gradient(circle, #29233b32 0.8px, transparent 1px);
+}
+
+.draw-native-grid {
+  background-image: none;
+}
+
+.draw-engine .excalidraw {
+  --ui-font: "Draw UI", system-ui, sans-serif;
+  --border-radius-lg: 6px;
+  --border-radius-md: 4px;
+}
+
+.draw-engine .excalidraw.theme--dark {
+  --island-bg-color: #17171c;
+  --color-surface-low: #202027;
+  --color-surface-mid: #19191e;
+  --color-surface-high: #2a2a34;
+  --color-surface-primary-container: #382954;
+  --color-on-primary-container: #e1d4ff;
+  --shadow-island: 0 0 0 1px #34343e, 0 8px 22px #0005;
+}
+
+.draw-engine .excalidraw:not(.excalidraw--mobile) .exc-region-column-center {
+  justify-content: end;
+  padding-bottom: 14px;
+}
+
+.draw-engine .excalidraw:not(.excalidraw--mobile) .exc-region-top-center .App-toolbar__extra-tools-dropdown {
+  top: auto;
+  bottom: calc(100% + 7px);
+  margin-top: 0;
+}
+
+.draw-header,
+.draw-sidebar {
+  color: #eeeef2;
+  background: var(--draw-surface);
+}
+
+.draw-header {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--draw-header-height);
+  padding: 0 12px;
+  border-bottom: 1px solid var(--draw-border);
+}
+
+.draw-header button,
+.draw-sidebar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  gap: 7px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.draw-header button:hover,
+.draw-sidebar button:hover {
+  background: var(--draw-elevated);
+}
+
+.draw-header button[aria-pressed="true"] {
+  color: var(--draw-accent);
+  border-color: #54426d;
+  background: #2b2140;
+}
+
+.draw-header button:focus-visible,
+.draw-sidebar button:focus-visible,
+.draw-sidebar input:focus-visible {
+  outline: 2px solid var(--draw-accent);
+  outline-offset: 1px;
+}
+
+.draw-header .draw-brand {
+  flex: 0 0 auto;
+  padding: 3px 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.draw-brand img {
+  width: 25px;
+  height: 25px;
+}
+
+.draw-header-divider {
+  align-self: stretch;
+  width: 1px;
+  margin-block: 12px;
+  background: var(--draw-border);
+}
+
+.draw-workspace {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--draw-muted);
+}
+
+.draw-header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.draw-header-actions button {
+  min-width: 34px;
+  min-height: 33px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.draw-sidebar {
+  position: absolute;
+  z-index: 3;
+  inset: calc(var(--draw-header-height) + 12px) 14px 114px auto;
+  display: flex;
+  flex-direction: column;
+  width: min(292px, calc(100% - 28px));
+  min-height: 0;
+  border: 1px solid var(--draw-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px #0006;
+  overflow: hidden;
+}
+
+.draw-sidebar > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 13px;
+  border-bottom: 1px solid var(--draw-border);
+}
+
+.draw-sidebar > header button {
+  width: 27px;
+  height: 27px;
+}
+
+.draw-sidebar h2,
+.draw-sidebar h3 {
+  margin: 0;
+  font-weight: 600;
+}
+
+.draw-sidebar h2 {
+  font-size: 14px;
+}
+
+.draw-sidebar h3 {
+  margin: 16px 0 8px;
+  font-size: 12px;
+  color: var(--draw-muted);
+}
+
+.draw-asset-content {
+  min-height: 0;
+  padding: 13px;
+  overflow: auto;
+}
+
+.draw-asset-search {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 9px;
+  color: var(--draw-muted);
+  background: #0d0d10;
+  border: 1px solid var(--draw-border);
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.draw-asset-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  color: #eeeef2;
+  background: transparent;
+  border: 0;
+}
+
+.draw-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.draw-icon-grid button {
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  min-height: 67px;
+  padding: 9px 4px;
+  border-color: var(--draw-border);
+  background: #19191e;
+  font-size: 11px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.draw-icon-grid img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.draw-muted {
+  margin: 12px 0;
+  color: var(--draw-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 620px) {
+  .draw-header-actions span {
+    display: none;
+  }
+
+  .draw-header {
+    gap: 8px;
+  }
+}
+
+.draw-icon-filter {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 9px;
+  color: #eeeef2;
+  background: #0d0d10;
+  border: 1px solid var(--draw-border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+}
+
+.draw-sidebar .draw-icon-more {
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px;
+  border-color: var(--draw-border);
+  font-size: 12px;
+}

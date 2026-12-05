@@ -13,6 +13,8 @@ dist-ssr
 *.local
 /src/assets/bundled-fonts/
 /public/font-licenses/
+/public/excalidraw-assets/
+/public/diagram-logos.json
 
 # Local environment and credentials
 .env
