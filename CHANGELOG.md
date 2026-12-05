@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+
+- Fixed universal macOS packaging so the portable ZIP can be created alongside the DMG.
+- Added IBM Plex Mono to the drawing fonts and synced the top bar with the editor theme.
+- Added a monochrome blueprint grid with fixed spacing across zoom levels and theme-aware default strokes.
+
 ## 0.3.0
 
 ### Added

@@ -1,6 +1,6 @@
 [package]
 name = "draw-desktop"
-version = "0.3.0"
+version = "0.3.2"
 description = "A Tauri App"
 authors = ["@dev-sandip"]
 edition = "2024"
